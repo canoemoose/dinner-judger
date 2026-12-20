@@ -10,7 +10,7 @@
 <style>
 :root {
   /* Layout: a judge's slip. A narrow side column says who is judging and how far along
-     they are; the main column is twelve ruled rows, each with seven numbered boxes.
+     they are; the main column is thirteen ruled rows, each with seven numbered boxes.
      The leaderboard is a separate view with its own fixed, deliberately awful palette. */
   --paper: #eef1ea;
   --card: #fbfcf8;
@@ -157,6 +157,8 @@ button { cursor: pointer; }
 .box.below { background: color-mix(in srgb, var(--beet) 16%, transparent); border-color: color-mix(in srgb, var(--beet) 35%, var(--rule)); color: var(--ink); }
 .box[aria-pressed="true"] { background: var(--beet); border-color: var(--beet); color: var(--beet-ink); transform: scale(1.06); }
 .box:disabled { cursor: not-allowed; opacity: 0.55; }
+.box.nope { animation: nope 0.45s; border-color: var(--beet); color: var(--beet); }
+@keyframes nope { 20% { transform: translateX(-6px) rotate(-6deg); } 40% { transform: translateX(6px) rotate(6deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
 @media (max-width: 620px) {
   .dish { grid-template-columns: 2.4ch minmax(0, 1fr); }
   .boxes { grid-column: 1 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -181,7 +183,7 @@ dialog p { margin: 0 0 20px; color: var(--muted); }
 dialog .edit-actions { justify-content: flex-end; }
 
 .toast {
-  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 60;
+  position: fixed; left: 50%; top: 76px; transform: translateX(-50%); z-index: 60; width: max-content;
   background: var(--ink); color: var(--paper); padding: 12px 18px; border-radius: 12px;
   max-width: calc(100vw - 32px); font-weight: 500; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25);
 }
@@ -212,6 +214,9 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .ticker-track span { margin: 0 18px; }
 .ticker-track .star { color: var(--lb-pink); display: inline-block; animation: spin 1.2s linear infinite; }
 
+.lb-main { display: flex; flex-direction: column; }
+.lb-side { display: contents; }   /* tall screens: one column, board between the stats and the judges */
+.lb-head { order: 1; } .rehearsal { order: 2; } .lb-stats { order: 3; } .board-wrap { order: 4; } .wordart2 { order: 5; } .league { order: 6; } .lb-controls { order: 7; }
 .lb-head { position: relative; text-align: center; padding: 34px 0 12px; perspective: 700px; }
 .wordart {
   margin: 0; font-family: "Bungee Shade", var(--lb-loud); font-weight: 400; line-height: 1.05;
@@ -259,7 +264,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .scan canvas { display: block; width: 120px; height: 120px; margin: 2px auto; image-rendering: pixelated; }
 .scan .code { font-family: "Courier New", monospace; font-size: 14px; letter-spacing: 0.1em; }
 
-.board { list-style: none; margin: 0; padding: 0; position: relative; --rowh: 82px; height: calc(12 * var(--rowh)); }
+.board { list-style: none; margin: 0; padding: 0; position: relative; --rowh: 82px; height: calc(13 * var(--rowh)); }
 .board-row {
   position: absolute; left: 0; right: 14px; top: 0; height: calc(var(--rowh) - 14px);
   transform: translateY(calc(var(--rank, 0) * var(--rowh)));
@@ -434,10 +439,67 @@ body[data-view="leaderboard"] { background: #1a0033; }
   60% { transform: translate(7px, -4px); } 70% { transform: translate(-4px, 3px); } 80% { transform: translate(4px, -2px); } 90% { transform: translate(-2px, 1px); }
 }
 
+/* ---- Big screen. On a landscape display the whole leaderboard fits with no scrolling:
+   title, stats and judges on the left, all the dishes on the right sharing the height.
+   Sizes are in --u, which is 1% of the width of the largest 16:9 frame that fits. */
+@media (min-aspect-ratio: 4/3) and (min-width: 900px) and (min-height: 480px) {
+  html[data-view="leaderboard"], html[data-view="leaderboard"] body { height: 100%; overflow: hidden; }
+  body[data-view="leaderboard"] { display: flex; flex-direction: column; }
+  body[data-view="leaderboard"] .app-head { padding-block: 6px; flex: none; }
+  .lb { --u: min(1vw, 1.7778vh); flex: 1 1 0; min-height: 0; }
+  .lb-inner { max-width: none; height: 100%; padding: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .ticker { margin: 0; font-size: calc(var(--u) * 1.3); border-block-width: calc(var(--u) * 0.3); }
+  .ticker-track { padding: calc(var(--u) * 0.2) 0; }
+  .construction { margin: 0; font-size: calc(var(--u) * 0.95); padding: calc(var(--u) * 0.4) 16px; }
+  .construction .digger { font-size: calc(var(--u) * 2); }
+
+  .lb-main { display: grid; grid-template-columns: calc(var(--u) * 38) minmax(0, 1fr); min-height: 0; }
+  .lb-side { display: flex; flex-direction: column; align-items: stretch; justify-content: space-evenly; min-width: 0; min-height: 0;
+    padding: calc(var(--u) * 0.4) 0 calc(var(--u) * 0.4) calc(var(--u) * 1.4); }
+  .lb-head { padding: calc(var(--u) * 0.6) 0 0; }
+  .wordart { font-size: calc(var(--u) * 3.2); }
+  .burst { width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); font-size: calc(var(--u) * 1.3); }
+  .burst-a { left: 0; top: 0; } .burst-b { right: 0; top: 0; }
+  .rehearsal { margin: 0; font-size: calc(var(--u) * 1.05); padding: calc(var(--u) * 0.3) calc(var(--u) * 0.6); border-width: 4px; }
+  .lb-stats { margin: 0; gap: calc(var(--u) * 0.9); flex-wrap: nowrap; align-items: center; }
+  .sign { padding: calc(var(--u) * 0.5) calc(var(--u) * 0.8) calc(var(--u) * 0.6); border-width: calc(var(--u) * 0.4); border-radius: calc(var(--u) * 1.2); white-space: nowrap; }
+  .sign .cap { font-size: calc(var(--u) * 0.9); } .sign .big { font-size: calc(var(--u) * 3.5); } .sign .of { font-size: calc(var(--u) * 1.3); }
+  .scan { border-width: calc(var(--u) * 0.5); padding: calc(var(--u) * 0.3) calc(var(--u) * 0.6); }
+  .scan .cap { font-size: calc(var(--u) * 1.2); white-space: nowrap; }
+  .scan canvas { width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); } .scan .code { font-size: calc(var(--u) * 0.85); }
+  .wordart2 { margin: 0; font-size: calc(var(--u) * 2.3); }
+  .league { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 0.8); }
+  .jcard { padding: calc(var(--u) * 1) calc(var(--u) * 0.3) calc(var(--u) * 0.5); border-width: 3px; }
+  .jcard .jname { font-size: calc(var(--u) * 0.95); } .jcard .javg { font-size: calc(var(--u) * 2.3); } .jcard .jsub { font-size: calc(var(--u) * 0.78); }
+  .jcard .badge { font-size: calc(var(--u) * 0.8); min-height: calc(var(--u) * 3.3); margin-top: 0; } .jcard .badge b { font-size: calc(var(--u) * 1.5); }
+  .lb-controls { margin: 0; gap: calc(var(--u) * 0.5); }
+  .w95 { font-size: calc(var(--u) * 0.95); padding: calc(var(--u) * 0.35) calc(var(--u) * 0.8); border-width: 2px; }
+
+  .board-wrap { min-height: 0; display: flex; flex-direction: column; padding: calc(var(--u) * 1.9) calc(var(--u) * 1.9) calc(var(--u) * 0.8) calc(var(--u) * 1.3); }
+  .board { flex: 1 1 0; min-height: 0; height: auto; --rowh: 40px; }   /* the script sets --rowh to height / dishes */
+  .board-row { right: calc(var(--u) * 0.7); height: calc(var(--rowh) * 0.82); }
+  .row { grid-template-columns: calc(var(--rowh) * 0.8) minmax(0, 1fr) auto auto; gap: calc(var(--u) * 0.8); padding: 0 calc(var(--u) * 1);
+    border-width: 3px; border-radius: calc(var(--u) * 0.6) calc(var(--u) * 1.8);
+    box-shadow: calc(var(--u) * 0.3) calc(var(--u) * 0.3) 0 var(--lb-pink), calc(var(--u) * 0.6) calc(var(--u) * 0.6) 0 var(--lb-cyan); }
+  .rank { font-size: calc(var(--rowh) * 0.46); } .leader .rank { font-size: calc(var(--rowh) * 0.5); }
+  .main { display: grid; grid-template-columns: 40% minmax(0, 1fr); align-items: center; gap: calc(var(--u) * 0.8); }
+  .name { display: block; justify-self: start; align-self: center; font-size: calc(var(--rowh) * 0.36); white-space: nowrap; text-overflow: ellipsis; padding: 0 calc(var(--u) * 0.5); }
+  .bar { height: calc(var(--rowh) * 0.36); }
+  .bar-text { font-size: calc(var(--rowh) * 0.2); }
+  .tiles { gap: calc(var(--rowh) * 0.05); }
+  .tile { width: calc(var(--rowh) * 0.36); height: calc(var(--rowh) * 0.5); font-size: calc(var(--rowh) * 0.32); border-width: 1px; }
+  .total { min-width: calc(var(--rowh) * 1.45); } .total .num { font-size: calc(var(--rowh) * 0.62); } .total .den { font-size: calc(var(--rowh) * 0.2); }
+  .flame { font-size: calc(var(--rowh) * 0.5); top: calc(var(--rowh) * -0.36); } .flame.m { font-size: calc(var(--rowh) * 0.4); top: calc(var(--rowh) * -0.28); }
+  .pointer { font-size: calc(var(--rowh) * 0.55); margin-top: calc(var(--rowh) * -0.38); right: calc(var(--u) * -0.9); }
+  .fly { font-size: calc(var(--rowh) * 0.3); }
+  .leader .row { box-shadow: 0 0 0 3px #000, 0 0 calc(var(--u) * 2) calc(var(--u) * 0.5) gold; }
+  .spoon .row { box-shadow: calc(var(--u) * 0.3) calc(var(--u) * 0.3) 0 #5b5b3c; }
+}
+
 /* "Make it stop": everything holds still, the scores stay readable */
 .calm .lb *, .calm .lb *::before, .calm .lb *::after, .calm #fx * { animation: none !important; transition: none !important; }
 .calm #confetti, .calm #dvd { display: none; }
-@media (prefers-reduced-motion: reduce) { .progress-fill, .box { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .progress-fill, .box { transition: none; } .box.nope { animation: none; } }
 </style>
 </head>
 <body data-view="score">
@@ -457,7 +519,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
   <div class="side">
     <div>
       <h1>Score the meal</h1>
-      <p class="lede">Five judges, twelve dishes, each marked out of 7. Tap a number to score, tap it again to clear it.</p>
+      <p class="lede">Five judges, thirteen dishes, each marked out of 7. Tap a number to score, tap it again to clear it.</p>
     </div>
     <div>
       <p class="label" id="judges-label">Who is judging?</p>
@@ -512,6 +574,8 @@ body[data-view="leaderboard"] { background: #1a0033; }
   <div class="lb-inner" id="lb-inner">
     <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
 
+    <div class="lb-main">
+    <div class="lb-side">
     <header class="lb-head">
       <div class="burst burst-a" aria-hidden="true"><span>LIVE!</span></div>
       <h1 class="wordart" id="lb-title" aria-label="The official meal leaderboard"></h1>
@@ -521,12 +585,10 @@ body[data-view="leaderboard"] { background: #1a0033; }
     <p class="rehearsal" id="rehearsal-banner" hidden>REHEARSAL: THESE SCORES ARE FAKE. NOTHING IS SAVED.</p>
 
     <div class="lb-stats">
-      <div class="sign"><div class="cap">MEAL SCORE</div><span class="big" id="meal-total">0</span><span class="of"> / 420</span></div>
-      <div class="sign"><div class="cap">SCORES IN</div><span class="big" id="scores-in">0</span><span class="of"> / 60</span></div>
+      <div class="sign"><div class="cap">MEAL SCORE</div><span class="big" id="meal-total">0</span><span class="of" id="meal-of"> / 455</span></div>
+      <div class="sign"><div class="cap">SCORES IN</div><span class="big" id="scores-in">0</span><span class="of" id="scores-of"> / 65</span></div>
       <div class="scan" id="scan"><div class="cap">SCAN TO JUDGE!</div><canvas id="qr-lb" width="360" height="360" aria-label="QR code that opens the scorecard for this room"></canvas><div class="code" id="scan-code"></div></div>
     </div>
-
-    <ol class="board" id="board"></ol>
 
     <h2 class="wordart2">Judges' league of shame</h2>
     <div class="league" id="league"></div>
@@ -536,6 +598,10 @@ body[data-view="leaderboard"] { background: #1a0033; }
       <button type="button" class="w95" id="btn-sound" aria-pressed="false">Sound: off</button>
       <button type="button" class="w95" id="btn-calm" aria-pressed="false">Make it stop</button>
       <button type="button" class="w95" id="btn-full">Full screen</button>
+    </div>
+
+    </div>
+    <div class="board-wrap" id="board-wrap"><ol class="board" id="board"></ol></div>
     </div>
 
     <div class="construction" aria-hidden="true">
@@ -553,7 +619,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 
 <dialog id="confirm-clear" aria-labelledby="cc-title">
   <h2 id="cc-title">Clear every score?</h2>
-  <p>This wipes all five judges' marks for all twelve dishes, for everyone. Names stay as they are.</p>
+  <p>This wipes all five judges' marks for all thirteen dishes, for everyone. Names stay as they are.</p>
   <div class="edit-actions">
     <button type="button" class="ghost" id="clear-cancel">Keep the scores</button>
     <button type="button" class="solid" id="clear-confirm">Clear all scores</button>
@@ -583,11 +649,16 @@ body[data-view="leaderboard"] { background: #1a0033; }
 'use strict';
 
 /* ------------------------------------------------------------------ data */
-const J = 5, C = 12, MAX = 7;
+const J = 5, C = 13, MAX = 7;
 const DEF_J = Array.from({ length: J }, (_, i) => `Judge ${i + 1}`);
 // Starting labels only. Anything renamed on the page is saved and wins over these.
 const DEF_C = ['Turkey', 'Roast potatoes', 'Pigs in blankets', 'Stuffing', 'Brussels sprouts', 'Parsnips',
-               'Carrots', 'Red cabbage', 'Yorkshire pudding', 'Gravy', 'Bread sauce', 'Cranberry sauce'];
+               'Carrots', 'Red cabbage', 'Yorkshire pudding', 'Gravy', 'Bread sauce', 'Cranberry sauce',
+               'Dessert'];
+
+// House rule: the dessert is excellent, so nobody may give it less than 5.
+const DESSERT = 12, DESSERT_MIN = 5;
+const allowed = (c, v) => !(c === DESSERT && v < DESSERT_MIN);
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -596,8 +667,8 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage may be off */ } },
 };
-const SCORE_ID = /^j[0-4]_c(?:[0-9]|1[01])$/;
-const NAME_ID = /^(?:j[0-4]|c(?:[0-9]|1[01]))$/;
+const SCORE_ID = /^j[0-4]_c(?:[0-9]|1[0-2])$/;
+const NAME_ID = /^(?:j[0-4]|c(?:[0-9]|1[0-2]))$/;
 
 const state = {
   judge: null,          // which judge this device is scoring as
@@ -648,7 +719,7 @@ let clock = 0;
 const tick = () => (clock = Math.max(Date.now(), clock + 1));
 function valid(k, v) {
   const cut = k.indexOf('/'), coll = k.slice(0, cut), id = k.slice(cut + 1);
-  if (coll === 'scores') return SCORE_ID.test(id) && (v === null || (Number.isInteger(v) && v >= 1 && v <= MAX));
+  if (coll === 'scores') return SCORE_ID.test(id) && (v === null || (Number.isInteger(v) && v >= 1 && v <= MAX && allowed(+id.split('_c')[1], v)));
   if (coll === 'names') return NAME_ID.test(id) && (v === null || (typeof v === 'string' && v.trim().length > 0 && v.length <= 40));
   return false;
 }
@@ -915,6 +986,7 @@ function buildScorecard() {
   rows.addEventListener('click', e => {
     const b = e.target.closest('.box'); if (!b || b.disabled || state.judge === null) return;
     const c = +b.dataset.c, v = +b.dataset.v;
+    if (!allowed(c, v)) { refuse(b, c, v); return; }
     put('scores', `j${state.judge}_c${c}`, scoreOf(state.judge, c) === v ? null : v);
   });
   $('edit').addEventListener('change', e => {
@@ -947,6 +1019,23 @@ function buildScorecard() {
   });
 }
 
+let refusals = 0;
+function refuse(box, c, v) {
+  const dish = nameC(c), who = nameJ(state.judge);
+  const lines = [
+    `Nice try, ${who}. ${dish} has been independently verified as excellent. Scores below ${DESSERT_MIN} are not accepted.`,
+    `Error 418: the kitchen refuses to brew a ${v}. ${dish} starts at ${DESSERT_MIN}.`,
+    `A ${v}? For ${dish}? The committee has reviewed your score and declined it.`,
+    `Your palate appears to be faulty. Please recalibrate it and enter ${DESSERT_MIN} or more.`,
+    `That ${v} has been reported to the chef. You may wish to try ${DESSERT_MIN}, 6 or 7 before they arrive.`,
+    `Computer says no. ${dish} is excellent and this is not up for debate.`,
+    `Score rejected: a ${v} is outside the range of things that are true.`,
+  ];
+  toast(lines[refusals++ % lines.length]);
+  box.classList.remove('nope'); void box.offsetWidth; box.classList.add('nope');
+  setTimeout(() => box.classList.remove('nope'), 1200);
+}
+
 function paintScorecard() {
   const me = state.judge;
   for (let j = 0; j < J; j++) {
@@ -975,7 +1064,7 @@ function paintScorecard() {
   else hint.hidden = true;
 
   $('progress-fill').style.width = (me === null ? 0 : done / C * 100) + '%';
-  $('progress-text').textContent = me === null ? 'No judge chosen' : done === C ? 'All 12 dishes scored' : `${done} of ${C} dishes scored`;
+  $('progress-text').textContent = me === null ? 'No judge chosen' : done === C ? `All ${C} dishes scored` : `${done} of ${C} dishes scored`;
   $('my-total').textContent = me === null ? '' : `${sum} / ${C * MAX} points`;
 
   if (state.editing) for (const kind of ['j', 'c']) nameInputs[kind].forEach((inp, i) => {
@@ -1113,7 +1202,7 @@ function paintLeaderboard(quiet) {
     const isGen = !!gen && gen.includes(x), isHarsh = !!harsh && harsh.includes(x);
     e.jname.textContent = nameJ(x.j);
     e.javg.textContent = x.avg === null ? '?' : x.avg.toFixed(2);
-    e.jsub.textContent = x.n ? `average over ${x.n} of 12` : 'has not scored yet';
+    e.jsub.textContent = x.n ? `${x.n} of ${C} scored` : 'no scores yet';
     e.card.classList.toggle('generous', isGen); e.card.classList.toggle('harsh', isHarsh);
     e.badge.replaceChildren();
     if (isGen || isHarsh) e.badge.append(el('b', '', isGen ? '😇' : '😈'), document.createElement('br'), isGen ? 'Soft touch' : 'Harshest critic');
@@ -1143,7 +1232,7 @@ function paintTicker(leader, spoon, grand, count) {
   const items = ['WELCOME TO THE ONLY LEADERBOARD THAT MATTERS', ...news.map(n => 'BREAKING: ' + n)];
   if (leader) items.push(`IN FRONT: ${nameC(leader.c)} ON ${leader.total} POINTS`);
   if (spoon) items.push(`PROPPING UP THE TABLE: ${nameC(spoon.c)}`);
-  items.push(`MEAL SCORE ${grand} OUT OF 420`, `${count} OF 60 SCORES IN`);
+  items.push(`MEAL SCORE ${grand} OUT OF ${J * C * MAX}`, `${count} OF ${J * C} SCORES IN`);
   if (count === 0) items.push('NOBODY HAS SCORED ANYTHING. THE TENSION IS UNBEARABLE');
   const key = items.join('|'); if (key === tickerKey) return; tickerKey = key;
   const track = $('ticker'); track.replaceChildren();
@@ -1160,10 +1249,10 @@ function setRehearsal(on) {
   $('btn-rehearsal').textContent = on ? 'Stop the rehearsal' : 'Rehearse with fake scores';
   news.length = 0;
   if (on) {
-    const r = () => 1 + Math.floor(Math.random() * MAX);
-    fake = Array.from({ length: J }, () => Array.from({ length: C }, () => (Math.random() < 0.7 ? r() : 0)));
+    const r = c => { const v = 1 + Math.floor(Math.random() * MAX); return allowed(c, v) ? v : DESSERT_MIN + Math.floor(Math.random() * (MAX - DESSERT_MIN + 1)); };
+    fake = Array.from({ length: J }, () => Array.from({ length: C }, (_, c) => (Math.random() < 0.7 ? r(c) : 0)));
     fakeTimer = setInterval(() => {
-      for (let k = 0; k < 2; k++) fake[Math.floor(Math.random() * J)][Math.floor(Math.random() * C)] = r();
+      for (let k = 0; k < 2; k++) { const c = Math.floor(Math.random() * C); fake[Math.floor(Math.random() * J)][c] = r(c); }
       if (lbActive) paintLeaderboard(false);
     }, 1500);
   }
@@ -1286,15 +1375,25 @@ function changed(quiet) {
   if (lbActive && !state.rehearsal) paintLeaderboard(!!quiet);
 }
 
+const bigScreen = window.matchMedia('(min-aspect-ratio: 4/3) and (min-width: 900px) and (min-height: 480px)');
+function fitBoard() {
+  const board = $('board');
+  if (lbActive && bigScreen.matches && board.clientHeight > 0) board.style.setProperty('--rowh', (board.clientHeight / C) + 'px');
+  else board.style.removeProperty('--rowh');
+}
+if (window.ResizeObserver) new ResizeObserver(fitBoard).observe($('board-wrap'));
+window.addEventListener('resize', fitBoard);
+
 function route() {
   const lb = location.hash === '#leaderboard';
   lbActive = lb;
-  document.body.dataset.view = lb ? 'leaderboard' : 'score';
+  document.body.dataset.view = document.documentElement.dataset.view = lb ? 'leaderboard' : 'score';
   $('view-score').hidden = lb; $('view-leaderboard').hidden = !lb;
   for (const [id, on] of [['tab-score', !lb], ['tab-leaderboard', lb]]) {
     if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
   }
   syncFx();
+  fitBoard();
   if (lb) { prev = null; paintLeaderboard(true); }
 }
 
