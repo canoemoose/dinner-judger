@@ -202,10 +202,10 @@ dialog .edit-actions { justify-content: flex-end; }
    ===================================================================== */
 body[data-view="leaderboard"] { background: #1a0033; }
 .lb { position: relative; overflow: hidden; color: #fff; font-family: var(--lb-font); font-weight: 700; min-height: 100vh; }
-.lb-bg {
-  position: fixed; top: 50%; left: 50%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; z-index: 0;
+.lb-bg {   /* drawn small and scaled up 3x, so the spinning layer stays cheap however big the screen is */
+  position: fixed; top: 50%; left: 50%; width: 48vmax; height: 48vmax; margin: -24vmax 0 0 -24vmax; z-index: 0;
   background: repeating-conic-gradient(from 0deg, #2b0057 0 10deg, #7a00d6 10deg 20deg);
-  animation: spin 70s linear infinite, hue 11s linear infinite;
+  will-change: transform; animation: bgspin 70s linear infinite;
 }
 .lb-inner { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 36px) 40px; }
 
@@ -227,7 +227,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .wordart .l {
   display: inline-block; color: var(--lb-yellow);
   text-shadow: 2px 2px 0 #000, 4px 4px 0 var(--lb-pink), 6px 6px 0 var(--lb-cyan);
-  animation: wave 1.1s ease-in-out infinite, rainbow 2.4s linear infinite;
+  animation: wave 1.1s ease-in-out infinite, rainbow 2.4s steps(1) infinite;
   animation-delay: calc(var(--i) * -0.09s), calc(var(--i) * -0.2s);
 }
 .burst {
@@ -283,11 +283,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .board-row:nth-child(6n+1) { --bg: #fff200; } .board-row:nth-child(6n+2) { --bg: #7dfcff; }
 .board-row:nth-child(6n+3) { --bg: #b6ff8a; } .board-row:nth-child(6n+4) { --bg: #ffb3ec; }
 .board-row:nth-child(6n+5) { --bg: #ffffff; } .board-row:nth-child(6n)   { --bg: #ffc46b; }
-.row::after { /* the shine */
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.85) 50%, transparent 60%) no-repeat;
-  background-size: 250% 100%; animation: shine 3.1s linear infinite; animation-delay: calc(var(--c) * -0.5s);
-}
+
 .rank { font-family: var(--lb-loud); font-size: 30px; text-align: center; line-height: 1; display: inline-block; animation: jelly 0.9s ease-in-out infinite alternate; }
 .main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .name {
@@ -296,10 +292,10 @@ body[data-view="leaderboard"] { background: #1a0033; }
   transform: rotate(-1.5deg);
 }
 .bar { position: relative; height: 18px; border: 2px solid #000; background: #fff; border-radius: 99px; overflow: hidden; }
-.bar-fill {
+.bar-fill {   /* stripes stay still: thirteen moving barber poles cost more than they were worth */
   height: 100%; width: 0; border-right: 2px solid #000;
-  background: repeating-linear-gradient(45deg, var(--lb-pink) 0 10px, #fff 10px 20px) 0 0 / 28.28px 100%;
-  animation: barber 0.5s linear infinite; transition: width 1.1s cubic-bezier(.4, -0.4, .3, 1.9);
+  background: repeating-linear-gradient(45deg, var(--lb-pink) 0 10px, #fff 10px 20px);
+  transition: width 1.1s cubic-bezier(.4, -0.4, .3, 1.9);
 }
 .bar-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; line-height: 1; color: #000; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
 .tiles { display: flex; gap: 3px; perspective: 300px; }
@@ -322,8 +318,8 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .fly { top: 50%; left: 50%; font-size: 18px; animation: orbit 1.4s linear infinite; }
 .fly.b { animation-duration: 2.1s; animation-direction: reverse; left: 20%; }
 
-.leader .row { background: linear-gradient(90deg, #ff3b3b, #ffb800, #fff200, #39ff14, #00f0ff, #b36bff, #ff3b3b) 0 0 / 300% 100%; border-color: gold;
-  animation: slide 1.6s linear infinite, pulse 0.55s ease-in-out infinite alternate; box-shadow: 0 0 0 4px #000, 0 0 34px 8px gold; }
+.leader .row { background: linear-gradient(90deg, #ff3b3b, #ffb800, #fff200, #39ff14, #00f0ff, #b36bff, #ff3b3b); border-color: gold;
+  animation: pulse 0.55s ease-in-out infinite alternate; box-shadow: 0 0 0 4px #000, 0 0 34px 8px gold; }
 .leader .flame, .leader .pointer { display: block; }
 .leader .rank { animation: spinY 1.3s linear infinite; font-size: 34px; }
 .spoon .row { --bg: #b9b594; filter: saturate(0.55); animation: droop 1.1s ease-in-out infinite alternate; box-shadow: 6px 6px 0 #5b5b3c; }
@@ -377,12 +373,15 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .w95:focus-visible { outline: 3px dotted var(--lb-yellow); outline-offset: 3px; }
 
 .construction {
-  margin: 0 calc(-1 * clamp(16px, 4vw, 36px)); position: relative; overflow: hidden; text-align: center; color: #000; font-size: 15px; padding: 12px 16px;
-  background: repeating-linear-gradient(-45deg, #000 0 22px, var(--lb-yellow) 22px 44px) 0 0 / 62.2px 100%;
-  animation: barber 0.9s linear infinite reverse;
+  margin: 0 calc(-1 * clamp(16px, 4vw, 36px)); position: relative; overflow: hidden; text-align: center; color: #000; font-size: 15px; padding: 12px 16px; background: #000;
 }
-.construction span { background: var(--lb-yellow); padding: 3px 10px; border: 2px solid #000; display: inline-block; }
-.construction .digger { position: absolute; left: 0; bottom: 2px; font-size: 30px; background: none; border: 0; padding: 0; animation: drive 9s linear infinite; }
+.construction::before {
+  content: ""; position: absolute; top: 0; bottom: 0; right: 0; left: -62.2px; will-change: transform;
+  background: repeating-linear-gradient(-45deg, #000 0 22px, var(--lb-yellow) 22px 44px) 0 0 / 62.2px 100%;
+  animation: tape 0.9s linear infinite;
+}
+.construction span { position: relative; z-index: 1; background: var(--lb-yellow); padding: 3px 10px; border: 2px solid #000; display: inline-block; }
+.construction .digger { position: absolute; z-index: 1; left: 0; bottom: 2px; font-size: 30px; background: none; border: 0; padding: 0; animation: drive 9s linear infinite; }
 
 /* fixed effect layers */
 #confetti, #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
@@ -391,14 +390,15 @@ body[data-view="leaderboard"] { background: #1a0033; }
   color: #000; background: var(--dvd, var(--lb-lime)); border: 4px solid #000; border-radius: 50%; opacity: 0.92;
 }
 .spark { position: absolute; font-size: 20px; animation: fall 0.9s ease-in forwards; }
-#takeover { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; visibility: hidden; padding: 16px; }
+#takeover { will-change: transform; position: absolute; inset: 0; display: grid; place-items: center; text-align: center; visibility: hidden; padding: 16px; }
 #takeover.go { visibility: visible; animation: newspaper 3s cubic-bezier(.2, .8, .3, 1) forwards; }
-#takeover .to-box { background: #f00; border: 10px ridge gold; padding: 18px 28px; box-shadow: 0 0 0 100vmax rgb(255 255 255 / 0.18); max-width: 100%; }
+#takeover .to-box { background: #f00; border: 10px ridge gold; padding: 18px 28px; max-width: 100%; }
 #takeover .to-cap { font-family: var(--lb-loud); font-size: clamp(34px, 9vw, 100px); color: var(--lb-yellow); text-shadow: 4px 4px 0 #000; line-height: 1; }
 #takeover .to-name { font-family: var(--lb-font); font-weight: 700; font-size: clamp(22px, 5vw, 54px); color: #fff; text-shadow: 3px 3px 0 #000; overflow-wrap: anywhere; }
 .lb-inner.shake { animation: shake 0.9s linear; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bgspin { from { transform: scale(3) rotate(0); } to { transform: scale(3) rotate(360deg); } }
 @keyframes spinY { to { transform: rotateY(360deg); } }
 @keyframes hue { to { filter: hue-rotate(360deg); } }
 @keyframes ticker { to { transform: translateX(-50%); } }
@@ -410,15 +410,13 @@ body[data-view="leaderboard"] { background: #1a0033; }
 @keyframes wobble { from { transform: rotate(-0.8deg) translateX(-2px); } to { transform: rotate(0.8deg) translateX(2px); } }
 @keyframes rock { from { transform: rotateY(-28deg) rotate(-3deg); } to { transform: rotateY(28deg) rotate(3deg); } }
 @keyframes bulbs { 0% { border-color: var(--lb-yellow); } 50% { border-color: var(--lb-pink); } }
-@keyframes shine { from { background-position: 150% 0; } to { background-position: -150% 0; } }
 @keyframes jelly { from { transform: scale(1.1, 0.9); } to { transform: scale(0.92, 1.1); } }
-@keyframes barber { to { background-position: 28.28px 0; } }
+@keyframes tape { to { transform: translateX(62.2px); } }
 @keyframes flip { 0% { transform: rotateX(0) scale(1); } 40% { transform: rotateX(540deg) scale(2.2); background: var(--lb-pink); } 100% { transform: rotateX(1080deg) scale(1); } }
 @keyframes pop { 0% { transform: scale(1) rotate(0); } 30% { transform: scale(2.4) rotate(-20deg); color: #f00; } 60% { transform: scale(0.7) rotate(14deg); } 100% { transform: scale(1) rotate(0); } }
 @keyframes flicker { from { transform: scale(1, 1) rotate(-6deg); } to { transform: scale(1.25, 1.5) rotate(7deg); } }
 @keyframes poke { from { transform: translateX(0) scaleX(-1); } to { transform: translateX(14px) scaleX(-1); } }
 @keyframes orbit { from { transform: rotate(0) translateX(70px) rotate(0); } to { transform: rotate(360deg) translateX(70px) rotate(-360deg); } }
-@keyframes slide { to { background-position: 300% 0; } }
 @keyframes pulse { from { transform: scale(1) rotate(-0.6deg); } to { transform: scale(1.035) rotate(0.6deg); } }
 @keyframes droop { from { transform: rotate(-2.2deg) translateY(0); } to { transform: rotate(-3.2deg) translateY(3px); } }
 @keyframes sob { from { transform: translateX(-2px) rotate(-8deg); } to { transform: translateX(2px) rotate(8deg); } }
@@ -431,7 +429,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
   0% { transform: scale(0) rotate(-1440deg); opacity: 0; }
   28% { transform: scale(1.15) rotate(0); opacity: 1; }
   36% { transform: scale(0.95) rotate(-3deg); } 44% { transform: scale(1.05) rotate(3deg); } 52%, 80% { transform: scale(1) rotate(0); opacity: 1; }
-  100% { transform: scale(7) rotate(25deg); opacity: 0; }
+  100% { transform: scale(3.5) rotate(25deg); opacity: 0; }
 }
 @keyframes shake {
   0%, 100% { transform: translate(0, 0) rotate(0); } 10% { transform: translate(-12px, 6px) rotate(-1.5deg); } 20% { transform: translate(11px, -8px) rotate(1.5deg); }
@@ -495,6 +493,13 @@ body[data-view="leaderboard"] { background: #1a0033; }
   .leader .row { box-shadow: 0 0 0 3px #000, 0 0 calc(var(--u) * 2) calc(var(--u) * 0.5) gold; }
   .spoon .row { box-shadow: calc(var(--u) * 0.3) calc(var(--u) * 0.3) 0 #5b5b3c; }
 }
+
+/* Reduced effects: what the page drops by itself when a screen cannot keep up.
+   Rank changes, the ticker, the takeover and the leader's flames all stay. */
+.lite .lb-bg, .lite .wordart, .lite .wordart .l, .lite .row, .lite .rank, .lite .jcard, .lite .sign, .lite .scan,
+.lite .burst, .lite .wordart2, .lite .construction::before { animation: none; }
+.lite .leader .row { animation: pulse 0.55s ease-in-out infinite alternate; }
+.lite #confetti { display: none; }
 
 /* "Make it stop": everything holds still, the scores stay readable */
 .calm .lb *, .calm .lb *::before, .calm .lb *::after, .calm #fx * { animation: none !important; transition: none !important; }
@@ -596,6 +601,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
     <div class="lb-controls">
       <button type="button" class="w95" id="btn-rehearsal" aria-pressed="false">Rehearse with fake scores</button>
       <button type="button" class="w95" id="btn-sound" aria-pressed="false">Sound: off</button>
+      <button type="button" class="w95" id="btn-lite" aria-pressed="false">Effects: full</button>
       <button type="button" class="w95" id="btn-calm" aria-pressed="false">Make it stop</button>
       <button type="button" class="w95" id="btn-full">Full screen</button>
     </div>
@@ -675,6 +681,7 @@ const state = {
   editing: false,
   readOnly: false,
   calm: false,
+  lite: false,          // reduced effects
   rehearsal: false,
   sound: false,
 };
@@ -1262,32 +1269,55 @@ function setRehearsal(on) {
 /* ------------------------------------------------------------- effects */
 const cv = $('confetti'), ctx = cv.getContext('2d');
 const parts = [], FOOD = ['🍗', '🥔', '🥕', '🥦', '🍷', '🎉', '⭐', '🥄', '🍽️', '🧈', '🥓'];
-let fxRunning = false, lastSpawn = 0, vw = 0, vh = 0;
+// Each emoji is drawn once to a small sprite. Drawing text at a fresh size every frame is slow
+// and fills the browser's font cache.
+const SPRITE = 48, sprites = FOOD.map(ch => {
+  const c = document.createElement('canvas'); c.width = c.height = SPRITE;
+  const g = c.getContext('2d'); g.font = '36px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, SPRITE / 2, SPRITE / 2 + 2);
+  return c;
+});
+let fxRunning = false, fxRaf = 0, lastSpawn = 0, vw = 0, vh = 0;
 const dvd = { node: $('dvd'), x: 40, y: 120, dx: 2.3, dy: 1.7, w: 0, h: 0, hue: 0, text: '' };
+const fxPref = new URLSearchParams(location.search).get('fx');     // ?fx=full or ?fx=lite pins the choice
+const watch = { t0: 0, n: 0, last: 0, slow: 0, on: fxPref !== 'full' && fxPref !== 'lite' };
 
 function sizeFx() {
   vw = window.innerWidth; vh = window.innerHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = vw * dpr; cv.height = vh * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const k = Math.min(1, 1280 / vw);              // never more than 1280 pixels wide, however big the screen
+  cv.width = Math.round(vw * k); cv.height = Math.round(vh * k); ctx.setTransform(k, 0, 0, k, 0, 0);
   dvd.w = dvd.node.offsetWidth; dvd.h = dvd.node.offsetHeight;
 }
 function setDvd(text) { if (text === dvd.text) return; dvd.text = text; dvd.node.textContent = text; dvd.w = dvd.node.offsetWidth; dvd.h = dvd.node.offsetHeight; }
 function spawn(x, y, vx, vy) {
-  if (parts.length > 160) return;
-  parts.push({ x, y, vx, vy, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.3, s: 16 + Math.random() * 22, ch: FOOD[Math.floor(Math.random() * FOOD.length)] });
+  if (state.lite || parts.length > 90) return;
+  parts.push({ x, y, vx, vy, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.3, s: 20 + Math.random() * 24, img: sprites[Math.floor(Math.random() * sprites.length)] });
 }
 function burst(n) { if (!fxRunning) return; for (let i = 0; i < n; i++) spawn(vw / 2, vh * 0.3, (Math.random() - 0.5) * 22, -Math.random() * 16 - 2); }
 
 function fxFrame(t) {
   if (!fxRunning) return;
-  if (t - lastSpawn > 170) { lastSpawn = t; spawn(Math.random() * vw, -30, (Math.random() - 0.5) * 2, 1.5 + Math.random() * 2.5); }
-  ctx.clearRect(0, 0, vw, vh);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let i = parts.length - 1; i >= 0; i--) {
-    const p = parts[i];
-    p.vy += 0.18; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-    if (p.y > vh + 50) { parts.splice(i, 1); continue; }
-    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.font = `${p.s}px serif`; ctx.fillText(p.ch, 0, 0); ctx.restore();
+  // watchdog: two bad four-second stretches in a row and the page turns its own effects down
+  if (watch.on && !state.lite) {
+    if (!watch.t0 || t - watch.last > 1000) { watch.t0 = t; watch.n = 0; }      // first frame, or back from a hidden tab
+    else if (t - watch.t0 >= 4000) {
+      watch.slow = watch.n / ((t - watch.t0) / 1000) < 20 ? watch.slow + 1 : 0;
+      watch.t0 = t; watch.n = 0;
+      if (watch.slow >= 2) setLite(true, 'auto');
+    }
+    watch.n++; watch.last = t;
+  }
+  if (!state.lite) {
+    if (t - lastSpawn > 260) { lastSpawn = t; spawn(Math.random() * vw, -30, (Math.random() - 0.5) * 2, 1.5 + Math.random() * 2.5); }
+    ctx.clearRect(0, 0, vw, vh);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vy += 0.18; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.y > vh + 50) { parts.splice(i, 1); continue; }
+      const c = Math.cos(p.r), s = Math.sin(p.r), k = cv.width / vw;
+      ctx.setTransform(c * k, s * k, -s * k, c * k, p.x * k, p.y * k);
+      ctx.drawImage(p.img, -p.s / 2, -p.s / 2, p.s, p.s);
+    }
+    ctx.setTransform(cv.width / vw, 0, 0, cv.width / vw, 0, 0);
   }
   // the bouncing boast
   dvd.x += dvd.dx; dvd.y += dvd.dy;
@@ -1298,13 +1328,23 @@ function fxFrame(t) {
   else if (dvd.y + dvd.h >= vh) { dvd.y = Math.max(0, vh - dvd.h); dvd.dy = -Math.abs(dvd.dy); hit = true; }
   if (hit) { dvd.hue = (dvd.hue + 67) % 360; dvd.node.style.setProperty('--dvd', `hsl(${dvd.hue} 100% 60%)`); }
   dvd.node.style.transform = `translate(${dvd.x}px, ${dvd.y}px)`;
-  requestAnimationFrame(fxFrame);
+  fxRaf = requestAnimationFrame(fxFrame);
 }
 function syncFx() {
   const want = lbActive && !state.calm;
   cv.hidden = !lbActive; $('fx').hidden = !lbActive;
-  if (want && !fxRunning) { fxRunning = true; sizeFx(); requestAnimationFrame(fxFrame); }
-  else if (!want && fxRunning) { fxRunning = false; parts.length = 0; ctx.clearRect(0, 0, vw, vh); }
+  cancelAnimationFrame(fxRaf);                    // never more than one loop
+  if (want) { if (!fxRunning) { fxRunning = true; sizeFx(); } watch.t0 = 0; fxRaf = requestAnimationFrame(fxFrame); }
+  else if (fxRunning) { fxRunning = false; parts.length = 0; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
+}
+function setLite(on, how) {
+  state.lite = on; document.body.classList.toggle('lite', on);
+  parts.length = 0; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); if (fxRunning) sizeFx();
+  $('btn-lite').setAttribute('aria-pressed', String(on));
+  $('btn-lite').textContent = on ? 'Effects: reduced' : 'Effects: full';
+  if (how === 'auto') toast('This screen was struggling, so some effects are turned down. Scores are unaffected. \u201cEffects: reduced\u201d turns them back up.');
+  if (how === 'manual') { watch.on = false; }     // the viewer has chosen; stop second-guessing them
+  watch.slow = 0; watch.t0 = 0;
 }
 window.addEventListener('resize', () => { if (fxRunning) sizeFx(); });
 
@@ -1353,6 +1393,8 @@ function buildControls() {
     if (state.sound) sfx.fanfare();
   });
   $('btn-calm').addEventListener('click', () => setCalm(!state.calm, true));
+  $('btn-lite').addEventListener('click', () => setLite(!state.lite, 'manual'));
+  if (fxPref === 'lite') setLite(true);
   $('btn-full').addEventListener('click', async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
