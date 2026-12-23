@@ -16,19 +16,28 @@ This was a data quality problem. We have solved it, and nobody is speaking to ea
 
 ## Features
 
-- 🍮 **Two rounds**, Main and Dessert, each with its own winner, wooden spoon and grudges
-- 🥁 **Reveal winner**, for a drumroll the parsnips did not earn, and a cracker joke nobody asked for
-- 🙅 **Didn't have it**, so the nut roast is judged only by those brave enough to try it
+### On your phone
+
 - 🥔 **A calm, tasteful scorecard**, which nobody will ever see unless they press **Make it boring**
+- 🍮 **Two rounds**, Main and Dessert, each with its own winner, wooden spoon and grudges
+- 🙅 **Didn't have it**, so the nut roast is judged only by those brave enough to try it
+- 💥 **78 possible reactions** to your scores, from "BURY IT AT SEA" to "BATHE ME IN IT"
+- 🎖️ **A job title for every judge**. Somebody has to be Lead Investigator, Missing Pigs in Blankets
+- 👨‍🍳 **Live chef mood monitoring**, so you know exactly what your 3 has done
 - 🥬 **Sprouty**, an assistant nobody can switch off
 - 🥧 **A mince pie consent banner**, for legal reasons
-- 👨‍🍳 **Live chef mood monitoring**, so you know exactly what your 3 has done
-- 🚨 **A leaderboard**, which is neither of those things
-- 🔥 The leading dish is on fire
+- 📢 **Adverts**. None are real. The hot roast potatoes in your area are real
+
+### On the big screen
+
+- 🚨 **A leaderboard**, which is neither calm nor tasteful
+- 🥁 **Reveal winner**, for a drumroll the parsnips did not earn, and a cracker joke nobody asked for
+- 🔥 The leading dish is on fire. So is Santa
 - 🥄 The losing dish gets a wooden spoon, a fly and a lump of coal
 - 🌀 Dishes barrel-roll up the table and stagger back down it
-- 📰 Breaking news. All of it is about parsnips
+- 📰 Breaking news. Most of it is about parsnips
 - 😈 A **Judges' League of Shame**, putting your harshest critic on the naughty list in front of their own family
+- 🎄 Fairy lights, snow and falling vegetables
 - 🎶 Jingle Bells, played by what sounds like a smoke alarm
 - 🚜 A tractor. It is towing Santa. The reindeer are in talks
 - 🛑 A button marked **Make it stop**
@@ -46,6 +55,12 @@ No. The rule follows the second round, not the pudding. Rename it "Brussels spro
 
 **Why isn't my dish on the podium? It has a perfect average.**
 Dishes are ranked by average, and need at least three scores to win or lose. One doting grandparent is not a sample size.
+
+**Why does "Start Dessert" not work while I'm rehearsing?**
+Because it moves everybody's phone, and rehearsals are meant to hurt nobody. Press the **Dessert** tab to look at it instead.
+
+**My eyes hurt.**
+Press **Make it boring**, at the bottom of the scorecard. It only affects your phone. Everybody else will continue to suffer.
 
 **Can I score as somebody else?**
 Yes. Security is provided by everyone being in the same room and able to throw things.
@@ -108,12 +123,14 @@ Timings assume a 5 kg turkey, one oven, and lunch at 3pm. Lunch will not be at 3
 
 Oh, and at some point:
 
-1. Open the page on whatever is showing the leaderboard. **Do this first**: that device becomes the hub, so it should be one that stays awake.
-2. Press **Invite judges**, and share the link or let people scan the code.
-3. Each judge types their name and starts being unreasonable. Anyone without a phone can be added on somebody else's, under **Switch judge**.
-4. Fix the menu under **Edit dishes and judges**. Dessert can be set up before it starts.
-5. Press **Start Dessert** on the leaderboard to move everybody on. Slow eaters can go back and finish Main.
-6. Serve dessert. Observe the scores. Press **Reveal winner**. Act surprised.
+1. Open the leaderboard on whatever is showing it. **Do this first**: that device becomes the hub, so plug it in and stop it going to sleep.
+2. Used it before? Press **Invite judges**, then **Start a fresh room**, so old scores don't come to dinner.
+3. Set the menu for both rounds, under **Edit dishes and judges** on the scorecard. Dessert can be set up before it starts.
+4. Let people scan the code, or press **Invite judges** to send them the link.
+5. Each judge deals with the mince pies, types their name and starts being unreasonable. Anyone without a phone can be added on somebody else's, under **Switch judge**.
+6. When the plates are cleared, give a last call for scores and press **Reveal winner**.
+7. Serve dessert, and press **Start Dessert** on the leaderboard to move everybody on. Slow eaters can still go back and finish Main. Pressed it too soon? **Back to Main** undoes it.
+8. Press **Reveal winner** again. Act surprised.
 
 Practise with **Rehearse with fake scores**, which saves nothing and hurts nobody.
 
@@ -135,8 +152,9 @@ There is no database. There is no backend. There is only trust, and WebRTC.
 
 ### Known limitations
 
-- Some mobile and guest Wi-Fi networks block direct connections. Your scores wait safely on your phone, seething.
+- Some mobile and guest Wi-Fi networks, and some laptop firewalls, block direct connections. Try it with one phone before the day. If it won't connect, open the room on a phone or tablet first, so that becomes the hub. Your scores wait safely on your phone, seething.
 - Anyone with the room link can score, change the menu, remove judges, or clear a round. Choose your guests accordingly.
+- A page left open since before an update stays on the old version. Refresh it, or it may not understand the others.
 - "Newest wins" believes your phone's clock. Time travellers have an unfair advantage.
 
 ### Knobs
@@ -144,9 +162,17 @@ There is no database. There is no backend. There is only trust, and WebRTC.
 | Add to the address | What it does |
 | --- | --- |
 | `?room=gravy1` | Joins a room by name (4 to 12 letters and numbers) |
-| `&fx=lite` | Fewer effects, for screens or people under strain |
-| `&fx=full` | All the effects, always, no matter who begs |
+| `&fx=lite` | Fewer leaderboard effects, for screens or people under strain |
+| `&fx=full` | All the leaderboard effects, always, no matter who begs |
 | `&broker=host:port` | Uses your own PeerServer, if dinner has compliance requirements |
+
+To change the app for everyone, edit the top of the relevant bit of `index.html`:
+
+| Look for | What it does |
+| --- | --- |
+| `SILLY` | `false` gives everybody the boring scorecard, unless their phone has already chosen |
+| `ROUNDS` | The starting menus, and the scores each round allows |
+| `REACTIONS`, `JOBS`, `ADS`, `SPROUT`, `CRACKERS` | The jokes. Add your own family's |
 
 ## Installation
 
