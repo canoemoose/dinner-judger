@@ -10,7 +10,7 @@
 <style>
 :root {
   /* Layout: a judge's slip. A narrow side column says who is judging and how far along
-     they are; the main column is thirteen ruled rows, each with seven numbered boxes.
+     they are; the main column is one ruled row per dish, each with its numbered boxes.
      The leaderboard is a separate view with its own fixed, deliberately awful palette. */
   --paper: #eef1ea;
   --card: #fbfcf8;
@@ -159,22 +159,55 @@ button { cursor: pointer; }
 .box:disabled { cursor: not-allowed; opacity: 0.55; }
 .box.nope { animation: nope 0.45s; border-color: var(--beet); color: var(--beet); }
 @keyframes nope { 20% { transform: translateX(-6px) rotate(-6deg); } 40% { transform: translateX(6px) rotate(6deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
-@media (max-width: 620px) {
-  .dish { grid-template-columns: 2.4ch minmax(0, 1fr); }
-  .boxes { grid-column: 1 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-}
-
-.edit { padding: clamp(16px, 3vw, 24px); margin-bottom: 18px; display: flex; flex-direction: column; gap: 18px; }
+.edit { padding: clamp(16px, 3vw, 24px); margin-bottom: 18px; display: flex; flex-direction: column; gap: 22px; }
 .edit h2 { font-family: var(--font-display); font-weight: 800; font-size: 22px; margin: 0; }
 .edit fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .edit legend { padding: 0; }
 .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-.fields input {
-  width: 100%; min-width: 0; padding: 9px 12px; border: 1.5px solid var(--rule); border-radius: 8px; background: var(--paper);
-}
-.fields input:focus { border-color: var(--ink); }
 .edit-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
 .solid { background: var(--ink); color: var(--paper); border: 0; border-radius: 10px; padding: 9px 18px; font-weight: 600; }
+
+/* ---------- rounds, joining and editing ---------- */
+.rounds { display: flex; gap: 4px; margin-bottom: 14px; padding: 4px; background: var(--rule); border-radius: 12px; }
+.rounds button { flex: 1; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 9px; background: none; font-weight: 600; }
+.rounds button[aria-pressed="true"] { background: var(--card); }
+.who { display: flex; flex-direction: column; gap: 14px; }
+.mine-name { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1.1; overflow-wrap: anywhere; color: var(--beet); }
+.join .label { display: block; }
+.join-line { display: flex; gap: 8px; }
+.join-line input, .field input, #round-name {
+  flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px; border: 1.5px solid var(--rule); border-radius: 8px; background: var(--card);
+}
+.edit .join-line input, .field input, #round-name { background: var(--paper); }
+.err { margin: 6px 0 0; color: var(--beet); font-size: 14px; font-weight: 500; }
+.err:empty { display: none; }
+.switch summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 6px 0; }
+.switch .judges { margin: 6px 0 14px; }
+.field { display: flex; gap: 4px; }
+.remove { flex: none; width: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 22px; line-height: 1; }
+.remove:hover:not(:disabled) { color: var(--beet); }
+.remove:disabled { opacity: 0.3; cursor: not-allowed; }
+.add-dish { margin-top: 8px; max-width: 420px; }
+.none { margin: 0; color: var(--muted); }
+.skip {
+  grid-column: 2; justify-self: start; min-height: 32px; padding: 3px 10px; margin-left: -10px; border: 0; border-radius: 99px; background: none;
+  font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap;
+}
+.skip:hover:not(:disabled) { color: var(--ink); text-decoration: underline; }
+.skip:disabled { cursor: not-allowed; opacity: 0.55; }
+.skip[aria-pressed="true"] { margin-left: 0; background: var(--ink); color: var(--paper); }
+.dish { row-gap: 0; }
+.dish .no { grid-row: 1; } .dish .dn { grid-row: 1; }
+.boxes { grid-column: 3; grid-row: 1 / span 2; }
+.boxes.ten { grid-template-columns: repeat(10, 36px); gap: 4px; }
+.dish.skipped .boxes { opacity: 0.4; }
+@media (max-width: 720px) {
+  .dish { grid-template-columns: 2.4ch minmax(0, 1fr) auto; row-gap: 8px; }
+  .skip { grid-column: 3; grid-row: 1; margin: 0; min-height: 44px; border: 1.5px solid var(--rule); }
+  .boxes { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .boxes.ten { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .box { height: 44px; }
+}
 
 dialog { border: 1px solid var(--rule); border-radius: 16px; background: var(--card); color: var(--ink); padding: 24px; max-width: min(420px, calc(100vw - 32px)); }
 dialog::backdrop { background: rgb(0 0 0 / 0.5); }
@@ -216,7 +249,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 
 .lb-main { display: flex; flex-direction: column; }
 .lb-side { display: contents; }   /* tall screens: one column, board between the stats and the judges */
-.lb-head { order: 1; } .rehearsal { order: 2; } .lb-stats { order: 3; } .board-wrap { order: 4; } .wordart2 { order: 5; } .league { order: 6; } .lb-controls { order: 7; }
+.lb-head { order: 1; } .rehearsal { order: 2; } .lb-stats { order: 4; } .board-wrap { order: 5; } .wordart2 { order: 6; } .league { order: 7; } .lb-controls { order: 8; }
 .lb-head { position: relative; text-align: center; padding: 34px 0 12px; perspective: 700px; }
 .wordart {
   margin: 0; font-family: "Bungee Shade", var(--lb-loud); font-weight: 400; line-height: 1.05;
@@ -264,7 +297,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .scan canvas { display: block; width: 120px; height: 120px; margin: 2px auto; image-rendering: pixelated; }
 .scan .code { font-family: "Courier New", monospace; font-size: 14px; letter-spacing: 0.1em; }
 
-.board { list-style: none; margin: 0; padding: 0; position: relative; --rowh: 82px; height: calc(13 * var(--rowh)); }
+.board { list-style: none; margin: 0; padding: 0; position: relative; --rowh: 82px; height: calc(var(--n, 12) * var(--rowh)); }
 .board-row {
   position: absolute; left: 0; right: 14px; top: 0; height: calc(var(--rowh) - 14px);
   transform: translateY(calc(var(--rank, 0) * var(--rowh)));
@@ -292,7 +325,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
   transform: rotate(-1.5deg);
 }
 .bar { position: relative; height: 18px; border: 2px solid #000; background: #fff; border-radius: 99px; overflow: hidden; }
-.bar-fill {   /* stripes stay still: thirteen moving barber poles cost more than they were worth */
+.bar-fill {   /* stripes stay still: a tableful of moving barber poles cost more than they were worth */
   height: 100%; width: 0; border-right: 2px solid #000;
   background: repeating-linear-gradient(45deg, var(--lb-pink) 0 10px, #fff 10px 20px);
   transition: width 1.1s cubic-bezier(.4, -0.4, .3, 1.9);
@@ -300,12 +333,13 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .bar-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; line-height: 1; color: #000; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
 .tiles { display: flex; gap: 3px; perspective: 300px; }
 .tile {
-  width: 22px; height: 28px; display: grid; place-items: center; background: #000; color: #2c2c2c;
+  letter-spacing: -0.08em; width: 22px; height: 28px; display: grid; place-items: center; background: #000; color: #2c2c2c;
   font-family: "Courier New", monospace; font-size: 17px; border: 2px solid #000; border-radius: 4px;
 }
 .tile.in { color: var(--lb-lime); text-shadow: 0 0 6px var(--lb-lime); }
+.tile.skip-tile { color: #9a9a9a; }
 .tile.flip { animation: flip 0.8s ease-out; }
-.total { display: flex; align-items: baseline; gap: 2px; min-width: 76px; justify-content: flex-end; }
+.total { display: flex; align-items: baseline; gap: 2px; min-width: 104px; justify-content: flex-end; }
 .total .num { font-family: var(--lb-loud); font-size: 40px; line-height: 1; color: #000; text-shadow: 2px 2px 0 var(--lb-pink), -2px -2px 0 var(--lb-cyan); font-variant-numeric: tabular-nums; display: inline-block; }
 .total .den { font-size: 13px; }
 .total.pop .num { animation: pop 0.9s ease-out; }
@@ -337,7 +371,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
   .tiles { display: none; }
   .rank { font-size: 22px; } .leader .rank { font-size: 24px; }
   .name { font-size: 15px; }
-  .total { min-width: 58px; } .total .num { font-size: 30px; }
+  .total { min-width: 74px; } .total .num { font-size: 30px; }
   .pointer { display: none !important; }
 }
 
@@ -358,9 +392,8 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .jcard .jname { font-size: 17px; overflow-wrap: anywhere; }
 .jcard .javg { font-family: var(--lb-loud); font-size: 38px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .jcard .jsub { font-size: 12px; }
-.jcard .badge { display: block; min-height: 2.6em; font-size: 13px; margin-top: 4px; }
-.jcard .badge b { display: inline-block; font-size: 24px; animation: spin 1.5s linear infinite; }
-.jcard.harsh .badge b { animation: sob 0.12s linear infinite alternate; }
+.jcard .badge { position: absolute; top: -0.5em; right: 0; font-size: 28px; line-height: 1; animation: spin 1.5s linear infinite; }
+.jcard.harsh .badge { animation: sob 0.12s linear infinite alternate; }
 .jcard.generous { box-shadow: 0 0 26px 6px var(--lb-yellow); }
 .jcard.harsh { box-shadow: 0 0 26px 6px #f00; }
 
@@ -382,6 +415,26 @@ body[data-view="leaderboard"] { background: #1a0033; }
 }
 .construction span { position: relative; z-index: 1; background: var(--lb-yellow); padding: 3px 10px; border: 2px solid #000; display: inline-block; }
 .construction .digger { position: absolute; z-index: 1; left: 0; bottom: 2px; font-size: 30px; background: none; border: 0; padding: 0; animation: drive 9s linear infinite; }
+
+.lb-rounds { order: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.lb .rounds { margin: 0; padding: 0; gap: 0; background: none; }
+.lb .rounds button { flex: none; min-height: 0; padding: 7px 14px; font-weight: 400; color: #000; background: #c0c0c0; border: 3px outset #fff; border-radius: 0; }
+.lb .rounds button[aria-pressed="true"] { border-style: inset; background: var(--lb-yellow); }
+.w95:disabled { color: #808080; text-shadow: 1px 1px 0 #fff; cursor: not-allowed; }
+.crowded .tiles { display: none; }
+.league-empty { text-align: center; font-size: 18px; margin: 0; order: 7; }
+#reveal {
+  width: min(900px, calc(100vw - 32px)); max-width: none; padding: 32px 24px; text-align: center; color: #fff; background: #f00; border: 12px ridge gold; border-radius: 0;
+  font-family: var(--lb-font); font-weight: 700; overflow: hidden auto;
+}
+#reveal::backdrop { background: rgb(0 0 0 / 0.6); }
+#reveal h2 { margin: 0; font-family: var(--lb-loud); font-weight: 400; font-size: clamp(28px, 6vw, 72px); line-height: 1.05; color: var(--lb-yellow); text-shadow: 4px 4px 0 #000; text-transform: uppercase; }
+#rv-name { margin: 18px 0; font-size: clamp(34px, 8vw, 96px); line-height: 1.05; color: #fff; text-shadow: 4px 4px 0 #000; overflow-wrap: anywhere; animation: sob 0.12s linear infinite alternate; }
+#reveal.done #rv-name { animation: champ 1s ease-out; }
+#rv-close { font-size: 16px; padding: 8px 22px; border-width: 3px; }
+@keyframes champ { 0% { transform: scale(0) rotate(-720deg); } 70% { transform: scale(1.08) rotate(3deg); } 100% { transform: none; } }
+#rv-sub { min-height: 1.5em; color: #fff; font-size: clamp(16px, 2.4vw, 26px); }
+.calm #rv-name { animation: none !important; }
 
 /* fixed effect layers */
 #confetti, #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
@@ -454,7 +507,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
   .lb-side { display: flex; flex-direction: column; align-items: stretch; justify-content: space-evenly; min-width: 0; min-height: 0;
     padding: calc(var(--u) * 0.4) 0 calc(var(--u) * 0.4) calc(var(--u) * 1.4); }
   .lb-head { padding: calc(var(--u) * 0.6) 0 0; }
-  .wordart { font-size: calc(var(--u) * 3.2); }
+  .wordart { font-size: calc(var(--u) * 2.6); padding-inline: calc(var(--u) * 5); }
   .burst { width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); font-size: calc(var(--u) * 1.3); }
   .burst-a { left: 0; top: 0; } .burst-b { right: 0; top: 0; }
   .rehearsal { margin: 0; font-size: calc(var(--u) * 1.05); padding: calc(var(--u) * 0.3) calc(var(--u) * 0.6); border-width: 4px; }
@@ -465,10 +518,15 @@ body[data-view="leaderboard"] { background: #1a0033; }
   .scan .cap { font-size: calc(var(--u) * 1.2); white-space: nowrap; }
   .scan canvas { width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); } .scan .code { font-size: calc(var(--u) * 0.85); }
   .wordart2 { margin: 0; font-size: calc(var(--u) * 2.3); }
-  .league { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 0.8); }
+  .league { grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: calc(var(--u) * 0.7); }
   .jcard { padding: calc(var(--u) * 1) calc(var(--u) * 0.3) calc(var(--u) * 0.5); border-width: 3px; }
-  .jcard .jname { font-size: calc(var(--u) * 0.95); } .jcard .javg { font-size: calc(var(--u) * 2.3); } .jcard .jsub { font-size: calc(var(--u) * 0.78); }
-  .jcard .badge { font-size: calc(var(--u) * 0.8); min-height: calc(var(--u) * 3.3); margin-top: 0; } .jcard .badge b { font-size: calc(var(--u) * 1.5); }
+  .jcard .jname { font-size: calc(var(--u) * 0.95); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .jcard .javg { font-size: calc(var(--u) * 2.3); } .jcard .jsub { font-size: calc(var(--u) * 0.78); white-space: nowrap; }
+  .jcard .badge { font-size: calc(var(--u) * 2); }
+  .many .jcard { padding-block: calc(var(--u) * 0.5) calc(var(--u) * 0.3); } .many .jcard .javg { font-size: calc(var(--u) * 1.9); } .many .jcard .jsub { font-size: calc(var(--u) * 0.68); }
+  .packed .jcard { padding-block: calc(var(--u) * 0.3) calc(var(--u) * 0.2); } .packed .jcard .javg { font-size: calc(var(--u) * 1.4); } .packed.league { gap: calc(var(--u) * 0.5); }
+  .lb-rounds { margin: 0; gap: calc(var(--u) * 0.6); }
+  .lb .rounds button { padding: calc(var(--u) * 0.35) calc(var(--u) * 0.8); border-width: 2px; }
+  .league-empty { font-size: calc(var(--u) * 1.2); }
   .lb-controls { margin: 0; gap: calc(var(--u) * 0.5); }
   .w95 { font-size: calc(var(--u) * 0.95); padding: calc(var(--u) * 0.35) calc(var(--u) * 0.8); border-width: 2px; }
 
@@ -479,13 +537,13 @@ body[data-view="leaderboard"] { background: #1a0033; }
     border-width: 3px; border-radius: calc(var(--u) * 0.6) calc(var(--u) * 1.8);
     box-shadow: calc(var(--u) * 0.3) calc(var(--u) * 0.3) 0 var(--lb-pink), calc(var(--u) * 0.6) calc(var(--u) * 0.6) 0 var(--lb-cyan); }
   .rank { font-size: calc(var(--rowh) * 0.46); } .leader .rank { font-size: calc(var(--rowh) * 0.5); }
-  .main { display: grid; grid-template-columns: 40% minmax(0, 1fr); align-items: center; gap: calc(var(--u) * 0.8); }
-  .name { display: block; justify-self: start; align-self: center; font-size: calc(var(--rowh) * 0.36); white-space: nowrap; text-overflow: ellipsis; padding: 0 calc(var(--u) * 0.5); }
-  .bar { height: calc(var(--rowh) * 0.36); }
-  .bar-text { font-size: calc(var(--rowh) * 0.2); }
+  .main { display: grid; grid-template-columns: 62% minmax(0, 1fr); align-items: center; gap: calc(var(--u) * 0.8); }
+  .name { display: block; justify-self: start; align-self: center; font-size: min(calc(var(--rowh) * 0.36), calc(var(--u) * 1.6)); white-space: nowrap; text-overflow: ellipsis; padding: 0 calc(var(--u) * 0.5); }
+  .bar { height: calc(var(--rowh) * 0.42); }
+  .bar-text { font-size: clamp(9px, calc(var(--rowh) * 0.28), 20px); }
   .tiles { gap: calc(var(--rowh) * 0.05); }
-  .tile { width: calc(var(--rowh) * 0.36); height: calc(var(--rowh) * 0.5); font-size: calc(var(--rowh) * 0.32); border-width: 1px; }
-  .total { min-width: calc(var(--rowh) * 1.45); } .total .num { font-size: calc(var(--rowh) * 0.62); } .total .den { font-size: calc(var(--rowh) * 0.2); }
+  .tile { letter-spacing: -0.08em; width: calc(var(--rowh) * 0.4); height: calc(var(--rowh) * 0.5); font-size: calc(var(--rowh) * 0.32); border-width: 1px; }
+  .total { min-width: calc(var(--rowh) * 1.9); } .total .num { font-size: calc(var(--rowh) * 0.62); } .total .den { font-size: calc(var(--rowh) * 0.2); }
   .flame { font-size: calc(var(--rowh) * 0.5); top: calc(var(--rowh) * -0.36); } .flame.m { font-size: calc(var(--rowh) * 0.4); top: calc(var(--rowh) * -0.28); }
   .pointer { font-size: calc(var(--rowh) * 0.55); margin-top: calc(var(--rowh) * -0.38); right: calc(var(--u) * -0.9); }
   .fly { font-size: calc(var(--rowh) * 0.3); }
@@ -523,41 +581,66 @@ body[data-view="leaderboard"] { background: #1a0033; }
   <div class="side">
     <div>
       <h1>Score the meal</h1>
-      <p class="lede">Five judges, thirteen dishes, each marked out of 7. Tap a number to score, tap it again to clear it.</p>
+      <p class="lede">Tap a number to score, tap it again to clear it. Skipped a dish? Say so, and it won’t count against it.</p>
     </div>
-    <div>
-      <p class="label" id="judges-label">Who is judging?</p>
-      <div class="judges" id="judges" role="group" aria-labelledby="judges-label"></div>
+    <div class="who">
+      <form class="join" id="join-first">
+        <label class="label" for="join-name">Who is judging?</label>
+        <div class="join-line">
+          <input type="text" id="join-name" maxlength="40" placeholder="Your name" autocomplete="given-name" enterkeyhint="go" aria-describedby="join-err">
+          <button class="solid">Join</button>
+        </div>
+        <p class="err" id="join-err" role="alert"></p>
+      </form>
+      <div id="mine"><p class="label">Judging as</p><p class="mine-name" id="mine-name"></p></div>
+      <details class="switch" id="switch">
+        <summary id="switch-label"></summary>
+        <div class="judges" id="judges" role="group" aria-labelledby="switch-label"></div>
+        <form class="join" id="add-another">
+          <label class="label" for="add-name">Add someone without a phone</label>
+          <div class="join-line">
+            <input type="text" id="add-name" maxlength="40" placeholder="Their name" autocomplete="off" enterkeyhint="go" aria-describedby="add-err">
+            <button class="solid">Add</button>
+          </div>
+          <p class="err" id="add-err" role="alert"></p>
+        </form>
+      </details>
     </div>
     <div id="progress-wrap">
       <p class="label">Your card</p>
       <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-      <div class="progress-line"><span id="progress-text">Pick a judge</span><span id="my-total"></span></div>
+      <div class="progress-line"><span id="progress-text"></span><span id="my-avg"></span></div>
     </div>
     <div class="late">
       <p class="label">The scale</p>
-      <dl class="scale">
-        <dt>1</dt><dd>Send it back</dd>
-        <dt>4</dt><dd>Perfectly decent</dd>
-        <dt>7</dt><dd>Faultless</dd>
-      </dl>
+      <dl class="scale" id="scale"></dl>
     </div>
-    <button type="button" class="ghost late" id="edit-toggle" aria-expanded="false" aria-controls="edit">Rename judges and dishes</button>
+    <button type="button" class="ghost late" id="edit-toggle" aria-expanded="false" aria-controls="edit">Edit dishes and judges</button>
   </div>
 
   <div class="main-col">
-    <section class="card edit" id="edit" hidden aria-label="Rename judges and dishes">
-      <h2>Names</h2>
+    <div class="rounds" role="group" aria-label="Round"><button type="button" data-r="0"></button><button type="button" data-r="1"></button></div>
+    <section class="card edit" id="edit" hidden aria-labelledby="edit-title">
+      <h2 id="edit-title"></h2>
+      <div>
+        <label class="label" for="round-name">Round name</label>
+        <div class="fields"><input type="text" id="round-name" data-kind="round" maxlength="16" autocomplete="off"></div>
+      </div>
       <fieldset>
-        <legend class="label">Judges</legend>
-        <div class="fields" id="fields-j"></div>
+        <legend class="label" id="dish-count"></legend>
+        <div class="fields" id="fields-dish"></div>
+        <form class="join-line add-dish" id="add-dish">
+          <input type="text" id="add-dish-name" maxlength="40" placeholder="Another dish" autocomplete="off" aria-label="Another dish">
+          <button class="solid">Add dish</button>
+        </form>
       </fieldset>
       <fieldset>
-        <legend class="label">Dishes</legend>
-        <div class="fields" id="fields-c"></div>
+        <legend class="label" id="judge-count"></legend>
+        <p class="none" id="no-judges">Nobody has joined yet.</p>
+        <div class="fields" id="fields-judge"></div>
       </fieldset>
       <div class="edit-actions">
-        <button type="button" class="ghost danger" id="clear-open">Clear all scores</button>
+        <button type="button" class="ghost danger" id="clear-open">Clear this round’s scores</button>
         <button type="button" class="solid" id="edit-done">Done</button>
       </div>
     </section>
@@ -565,7 +648,10 @@ body[data-view="leaderboard"] { background: #1a0033; }
       <p>You started room <b id="banner-code"></b>. Send the other judges the invite link so everyone scores the same meal.</p>
       <button type="button" class="solid" id="banner-invite">Invite judges</button>
     </div>
-    <p class="hint" id="hint">Choose who is judging to start scoring.</p>
+    <div class="hint room-banner" id="hint">
+      <p id="hint-text"></p>
+      <button type="button" class="solid" id="hint-start"></button>
+    </div>
     <div class="card">
       <ol class="dishes" id="rows"></ol>
     </div>
@@ -582,19 +668,26 @@ body[data-view="leaderboard"] { background: #1a0033; }
     <div class="lb-side">
     <header class="lb-head">
       <div class="burst burst-a" aria-hidden="true"><span>LIVE!</span></div>
-      <h1 class="wordart" id="lb-title" aria-label="The official meal leaderboard"></h1>
+      <h1 class="wordart" id="lb-title"></h1>
       <div class="burst burst-b" aria-hidden="true"><span>WOW</span></div>
     </header>
+
+    <div class="lb-rounds">
+      <div class="rounds" role="group" aria-label="Round"><button type="button" class="w95" data-r="0"></button><button type="button" class="w95" data-r="1"></button></div>
+      <button type="button" class="w95" id="btn-advance"></button>
+      <button type="button" class="w95" id="btn-reveal">Reveal winner</button>
+    </div>
 
     <p class="rehearsal" id="rehearsal-banner" hidden>REHEARSAL: THESE SCORES ARE FAKE. NOTHING IS SAVED.</p>
 
     <div class="lb-stats">
-      <div class="sign"><div class="cap">MEAL SCORE</div><span class="big" id="meal-total">0</span><span class="of" id="meal-of"> / 455</span></div>
-      <div class="sign"><div class="cap">SCORES IN</div><span class="big" id="scores-in">0</span><span class="of" id="scores-of"> / 65</span></div>
+      <div class="sign"><div class="cap">AVERAGE</div><span class="big" id="meal-total">0</span><span class="of" id="meal-of"></span></div>
+      <div class="sign"><div class="cap">SCORES IN</div><span class="big" id="scores-in">0</span><span class="of" id="scores-of"></span></div>
       <div class="scan" id="scan"><div class="cap">SCAN TO JUDGE!</div><canvas id="qr-lb" width="360" height="360" aria-label="QR code that opens the scorecard for this room"></canvas><div class="code" id="scan-code"></div></div>
     </div>
 
     <h2 class="wordart2">Judges' league of shame</h2>
+    <p class="league-empty" id="league-empty">Nobody has joined yet. Suspicious.</p>
     <div class="league" id="league"></div>
 
     <div class="lb-controls">
@@ -619,16 +712,23 @@ body[data-view="leaderboard"] { background: #1a0033; }
 <canvas id="confetti" aria-hidden="true" hidden></canvas>
 <div id="fx" aria-hidden="true" hidden>
   <div id="dvd"></div>
-  <div id="takeover"><div class="to-box"><div class="to-cap">NEW LEADER!</div><div class="to-name"></div></div></div>
+  <div id="takeover"><div class="to-box"><div class="to-cap"></div><div class="to-name"></div></div></div>
 </div>
 
-<dialog id="confirm-clear" aria-labelledby="cc-title">
-  <h2 id="cc-title">Clear every score?</h2>
-  <p>This wipes all five judges' marks for all thirteen dishes, for everyone. Names stay as they are.</p>
+<dialog id="ask" aria-labelledby="ask-title">
+  <h2 id="ask-title"></h2>
+  <p id="ask-text"></p>
   <div class="edit-actions">
-    <button type="button" class="ghost" id="clear-cancel">Keep the scores</button>
-    <button type="button" class="solid" id="clear-confirm">Clear all scores</button>
+    <button type="button" class="ghost" id="ask-cancel">Cancel</button>
+    <button type="button" class="solid" id="ask-ok"></button>
   </div>
+</dialog>
+
+<dialog id="reveal" aria-labelledby="rv-cap" aria-describedby="rv-name rv-sub">
+  <h2 id="rv-cap" aria-live="polite"></h2>
+  <p id="rv-name" aria-live="polite"></p>
+  <p id="rv-sub"></p>
+  <button type="button" class="w95" id="rv-close">Close</button>
 </dialog>
 
 <dialog id="invite" aria-labelledby="inv-title">
@@ -654,44 +754,73 @@ body[data-view="leaderboard"] { background: #1a0033; }
 'use strict';
 
 /* ------------------------------------------------------------------ data */
-const J = 5, C = 13, MAX = 7;
-const DEF_J = Array.from({ length: J }, (_, i) => `Judge ${i + 1}`);
-// Starting labels only. Anything renamed on the page is saved and wins over these.
-const DEF_C = ['Turkey', 'Roast potatoes', 'Pigs in blankets', 'Stuffing', 'Brussels sprouts', 'Parsnips',
-               'Carrots', 'Red cabbage', 'Yorkshire pudding', 'Gravy', 'Bread sauce', 'Cranberry sauce',
-               'Dessert'];
-
-// House rule: the dessert is excellent, so nobody may give it less than 5.
-const DESSERT = 12, DESSERT_MIN = 5;
-const allowed = (c, v) => !(c === DESSERT && v < DESSERT_MIN);
+// Starting menus only. Anything renamed, added or removed on the page is saved and wins over these.
+const ROUNDS = [
+  { name: 'Main', min: 1, max: 7,
+    dishes: ['Turkey', 'Roast potatoes', 'Pigs in blankets', 'Stuffing', 'Brussels sprouts', 'Parsnips',
+             'Carrots', 'Red cabbage', 'Yorkshire pudding', 'Gravy', 'Bread sauce', 'Cranberry sauce'],
+    scale: [['1', 'Send it back'], ['4', 'Perfectly decent'], ['7', 'Faultless']] },
+  // House rule: dessert is excellent, so nobody may give it less than 5.
+  { name: 'Dessert', min: 5, max: 10,
+    dishes: ['Dessert 1', 'Dessert 2', 'Dessert 3'],
+    scale: [['1\u20134', 'Not accepted'], ['5', 'Excellent'], ['10', 'Even more excellent']] },
+];
+const MAX_JUDGES = 16, MAX_DISHES = 20;
+const SKIPPED = 0;            // "Didn't have it": finished, but never counted in an average
+const NEED = 3;               // scores a dish needs before it can win or take the spoon
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+const button = (cls, text) => { const b = el('button', cls, text); b.type = 'button'; return b; };
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage may be off */ } },
 };
-const SCORE_ID = /^j[0-4]_c(?:[0-9]|1[0-2])$/;
-const NAME_ID = /^(?:j[0-4]|c(?:[0-9]|1[0-2]))$/;
+try {   // the one-round version kept its scores in a shape this one can't read
+  for (const k of Object.keys(localStorage)) if (k.startsWith('mealscore.room.') || k === 'mealscore.judge' || k === 'mealscore.lastroom') localStorage.removeItem(k);
+} catch { /* storage may be off */ }
 
 const state = {
-  judge: null,          // which judge this device is scoring as
+  judge: null,          // id of the judge this device is scoring as
+  round: 0,             // which round this device is looking at
   editing: false,
-  readOnly: false,
   calm: false,
   lite: false,          // reduced effects
   rehearsal: false,
   sound: false,
 };
-const remote = { scores: new Map(), names: new Map() };   // what is saved
-const pending = new Map();                                // 'scores/j0_c3' -> value | null, not yet saved
-const writing = new Set();
 
-const val = (coll, id) => { const p = coll + '/' + id; return pending.has(p) ? pending.get(p) : (remote[coll].get(id) ?? null); };
-const scoreOf = (j, c) => val('scores', `j${j}_c${c}`);
-const nameJ = j => val('names', 'j' + j) || DEF_J[j];
-const nameC = c => val('names', 'c' + c) || DEF_C[c];
+/* Everything saved is one flat list of entries, so devices can swap them in any order:
+     judge/<judge>          name, or null once removed
+     dish/<round>_<dish>    name, or null once removed
+     score/<round>_<dish>_<judge>
+     round/<round>          name
+     meta/stage             the round being served
+   New ids start with the time they were made, so sorting by id gives joining order, and two
+   phones adding someone at the same moment can't collide. */
+const newId = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(3)), n => (n % 36).toString(36)).join('');
+const entries = new Map();    // 'score/0_00_abc' -> { v, ts }   (v null = cleared or removed)
+const val = k => entries.get(k)?.v ?? null;
+const scoreOf = (dish, judge) => val(`score/${dish}_${judge}`);
+const stage = () => val('meta/stage') ?? 0;
+const nameR = r => val('round/' + r) || ROUNDS[r].name;
+
+const model = { judges: [], dishes: [[], []] };     // what is on the table right now, rebuilt after every change
+const same = s => s.trim().replace(/\s+/g, ' ').toLowerCase();
+function rebuild() {
+  const judges = [], dishes = ROUNDS.map((R, r) => new Map(R.dishes.map((name, i) => [`${r}_${String(i).padStart(2, '0')}`, name])));
+  for (const [k, { v }] of entries) {
+    if (k.startsWith('judge/')) { if (v !== null) judges.push({ id: k.slice(6), raw: v, name: v }); }
+    else if (k.startsWith('dish/')) { const id = k.slice(5), m = dishes[+id[0]]; if (v === null) m.delete(id); else m.set(id, v); }
+  }
+  const byId = (a, b) => (a.id < b.id ? -1 : 1);
+  model.judges = judges.sort(byId);
+  model.dishes = dishes.map(m => [...m].map(([id, name]) => ({ id, name })).sort(byId));
+  // Names are checked when typed, but two phones that hadn't met yet can still pick the same one.
+  const seen = new Map();
+  for (const j of model.judges) { const n = (seen.get(same(j.raw)) || 0) + 1; seen.set(same(j.raw), n); if (n > 1) j.name = `${j.raw} (${n})`; }
+}
+const me = () => model.judges.find(j => j.id === state.judge) || null;
 
 /* ------------------------------------------------ backend: peer to peer */
 // No server keeps the scores. Every device in a room holds the full set in its own
@@ -707,26 +836,29 @@ const newRoomCode = () => {
 };
 let room = (params.get('room') || '').toLowerCase(), roomIsNew = false;
 if (!/^[a-z0-9]{4,12}$/.test(room)) {
-  room = store.get('mealscore.lastroom') || '';
+  room = store.get('mealscore2.lastroom') || '';
   if (!/^[a-z0-9]{4,12}$/.test(room)) { room = newRoomCode(); roomIsNew = true; }
   params.set('room', room);
   try { history.replaceState(null, '', pageUrl + '?' + params + location.hash); } catch { /* keep going without it */ }
 }
-store.set('mealscore.lastroom', room);
-const STORE_KEY = 'mealscore.room.' + room;
-const HUB_ID = 'mealscorecard-' + room + '-hub';
+store.set('mealscore2.lastroom', room);
+const STORE_KEY = 'mealscore2.room.' + room, ME_KEY = 'mealscore2.me.' + room;
+const HUB_ID = 'mealscorecard2-' + room + '-hub';
 const inviteUrl = () => pageUrl + '?room=' + room + (params.get('broker') ? '&broker=' + encodeURIComponent(params.get('broker')) : '');
 
 function setStatus(kind, text) { const s = $('status'); s.dataset.state = kind; s.textContent = text; }
 
 /* shared state: newest write wins, on every device */
-const entries = new Map();    // 'scores/j0_c3' -> { v, ts }   (v null = cleared)
 let clock = 0;
 const tick = () => (clock = Math.max(Date.now(), clock + 1));
+const isName = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+const allowed = (r, v) => v === SKIPPED || (Number.isInteger(v) && v >= ROUNDS[r].min && v <= ROUNDS[r].max);
 function valid(k, v) {
-  const cut = k.indexOf('/'), coll = k.slice(0, cut), id = k.slice(cut + 1);
-  if (coll === 'scores') return SCORE_ID.test(id) && (v === null || (Number.isInteger(v) && v >= 1 && v <= MAX && allowed(+id.split('_c')[1], v)));
-  if (coll === 'names') return NAME_ID.test(id) && (v === null || (typeof v === 'string' && v.trim().length > 0 && v.length <= 40));
+  let m;
+  if (k === 'meta/stage') return v === 0 || v === 1;
+  if (/^round\/[01]$/.test(k)) return v === null || isName(v, 16);
+  if (/^judge\/[0-9a-z]{8,14}$/.test(k) || /^dish\/[01]_[0-9a-z]{2,14}$/.test(k)) return v === null || isName(v, 40);
+  if ((m = /^score\/([01])_[0-9a-z]{2,14}_[0-9a-z]{8,14}$/.exec(k))) return v === null || allowed(+m[1], v);
   return false;
 }
 function merge(k, v, ts) {    // true if this write was news to us
@@ -735,18 +867,20 @@ function merge(k, v, ts) {    // true if this write was news to us
   if (cur && (cur.ts > ts || (cur.ts === ts && String(cur.v) >= String(v)))) return false;
   entries.set(k, { v, ts });
   clock = Math.max(clock, ts);
-  const cut = k.indexOf('/'), coll = k.slice(0, cut), id = k.slice(cut + 1);
-  if (v === null) remote[coll].delete(id); else remote[coll].set(id, v);
   return true;
 }
 const dump = () => [...entries].map(([k, e]) => [k, e.v, e.ts]);
 const persist = () => store.set(STORE_KEY, JSON.stringify(dump()));
 try { for (const row of JSON.parse(store.get(STORE_KEY) || '[]')) if (Array.isArray(row)) merge(row[0], row[1], row[2]); } catch { /* start empty */ }
 
-const backendP = Promise.resolve({
-  async write(coll, id, v) { const k = coll + '/' + id, ts = tick(); merge(k, v, ts); send({ t: 'set', k, v, ts }); },
-  after: persist,
-});
+// PeerJS refuses any single message over 16 KB, and a full table is bigger than that.
+const BATCH = 60;
+function sendRows(rows, to, except) { for (let i = 0; i < rows.length; i += BATCH) { const m = { t: 'sync', e: rows.slice(i, i + BATCH) }; if (to) to.send(m); else send(m, except); } }
+
+function put(...pairs) {      // save one or more [key, value] pairs here and on every other device
+  const rows = pairs.map(([k, v]) => [k, v, tick()]).filter(row => merge(...row));
+  persist(); sendRows(rows); changed();
+}
 
 /* the network */
 const net = { peer: null, isHub: false, conns: new Set(), hubConn: null, count: 1, mode: 'connecting', tries: 0, waiting: false, timer: 0, joinTimer: 0, sockTimer: 0, lastHeard: 0 };
@@ -835,7 +969,7 @@ function wire(p, conn, asHub) {
     if (!live()) return;
     if (asHub) { net.conns.add(conn); seenAt.set(conn, Date.now()); }
     else { net.hubConn = conn; net.lastHeard = Date.now(); clearTimeout(net.joinTimer); net.tries = 0; net.mode = 'up'; }
-    try { conn.send({ t: 'sync', e: dump() }); } catch { /* it will sync on the next change */ }
+    try { sendRows(dump(), conn); } catch { /* it will sync on the next change */ }
     if (asHub) announce();
     paintNet();
   });
@@ -858,16 +992,15 @@ function onMessage(conn, msg, asHub) {    // everything from another device is c
   if (!msg || typeof msg !== 'object') return;
   if (asHub) seenAt.set(conn, Date.now()); else net.lastHeard = Date.now();
   if (msg.t === 'ping') { if (asHub) { try { conn.send({ t: 'pong' }); } catch { /* gone */ } } return; }
-  if (msg.t === 'set') {
-    if (!merge(msg.k, msg.v, msg.ts)) return;
-    persist(); changed();
-    if (asHub) send({ t: 'set', k: msg.k, v: msg.v, ts: msg.ts }, conn);
-  } else if (msg.t === 'sync' && Array.isArray(msg.e)) {
-    const fresh = [];
-    for (const row of msg.e.slice(0, 500)) if (Array.isArray(row) && merge(row[0], row[1], row[2])) fresh.push([row[0], row[1], row[2]]);
+  if (msg.t === 'sync' && Array.isArray(msg.e)) {
+    const fresh = msg.e.slice(0, BATCH).filter(row => Array.isArray(row) && merge(row[0], row[1], row[2])).map(row => row.slice(0, 3));
     if (!fresh.length) return;
     persist(); changed();
-    if (asHub) send({ t: 'sync', e: fresh }, conn);
+    if (asHub) sendRows(fresh, null, conn);
+  } else if (msg.t === 'reveal' && (msg.r === 0 || msg.r === 1)) {
+    if (asHub) send({ t: 'reveal', r: msg.r }, conn);
+    if (state.rehearsal) setRehearsal(false);
+    reveal(msg.r);
   } else if (msg.t === 'peers' && !asHub) {
     const n = Number(msg.n); if (Number.isInteger(n) && n >= 1 && n <= 99) { net.count = n; paintNet(); }
   }
@@ -926,114 +1059,116 @@ function buildInvite() {
 }
 
 
-function put(coll, id, v) { pending.set(coll + '/' + id, v); changed(); flush(coll, id); }
-
-async function flush(coll, id) {   // one write at a time per document
-  const p = coll + '/' + id;
-  if (writing.has(p)) return;
-  writing.add(p);
-  try {
-    const be = await backendP;
-    while (pending.has(p)) {
-      const v = pending.get(p);
-      await be.write(coll, id, v);
-      if (v === null) remote[coll].delete(id); else remote[coll].set(id, v);
-      be.after();
-      if (pending.get(p) === v) pending.delete(p);
-    }
-  } catch (e) {
-    pending.delete(p);
-    toast('That didn\u2019t save on this device. Tap it again.');
-  } finally {
-    writing.delete(p);
-    changed();
-  }
-}
-
 let toastTimer = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 6000); }
 
+let onConfirm = null;
+function ask(title, text, ok, fn) {
+  $('ask-title').textContent = title; $('ask-text').textContent = text; $('ask-ok').textContent = ok;
+  onConfirm = fn; $('ask').showModal();
+}
+
+// Keeps a list of elements matching a list of ids, touching only what was added, removed or moved.
+function reconcile(parent, made, ids, make) {
+  for (const [id, e] of made) if (!ids.includes(id)) { e.node.remove(); made.delete(id); }
+  ids.forEach((id, i) => {
+    if (!made.has(id)) made.set(id, make(id));
+    const { node } = made.get(id);
+    if (parent.children[i] !== node) parent.insertBefore(node, parent.children[i] || null);
+  });
+}
+
 /* ------------------------------------------------------------ scorecard */
-const judgeBtns = [], dishEls = [], nameInputs = { j: [], c: [] };
+const judgeEls = new Map(), dishEls = new Map(), fieldEls = { judge: new Map(), dish: new Map() };
+const SKIP_TEXT = 'Didn\u2019t have it';
+
+function nameProblem(name, exceptId) {
+  if (!name) return 'Type a name first.';
+  const clash = model.judges.find(j => j.id !== exceptId && same(j.name) === same(name));
+  return clash ? `There\u2019s already a ${clash.name} at the table. Try a different name.` : '';
+}
+function addJudge(form) {
+  const inp = form.querySelector('input'), err = form.querySelector('.err'), name = inp.value.trim();
+  const problem = model.judges.length >= MAX_JUDGES ? `The table is full at ${MAX_JUDGES} judges. Remove one to make room.` : nameProblem(name);
+  err.textContent = problem;
+  if (problem) { inp.focus(); return; }
+  const id = newId();
+  inp.value = ''; inp.blur();
+  beJudge(id); put(['judge/' + id, name]);
+}
+function beJudge(id) { state.judge = id; store.set(ME_KEY, id); $('switch').open = false; paintScorecard(); }
+
+const judgeHasScores = id => model.dishes.flat().some(d => scoreOf(d.id, id) !== null);
+const dishHasScores = id => model.judges.some(j => scoreOf(id, j.id) !== null);
+function removeThing(kind, id) {
+  const name = (kind === 'judge' ? model.judges : model.dishes.flat()).find(x => x.id === id)?.name;
+  const go = () => put([`${kind}/${id}`, null]);
+  if (kind === 'judge' ? judgeHasScores(id) : dishHasScores(id)) ask(`Remove ${name}?`, kind === 'judge' ? 'All their scores go too, in both rounds, for everyone.' : 'Every score it has goes too, for everyone.', 'Remove', go);
+  else go();
+}
+function askAdvance() {
+  const to = 1 - stage(), name = nameR(to);
+  ask(to ? `Start ${name}?` : `Go back to ${name}?`, `Every phone and the big screen will switch to ${name}. ${to ? `Anyone can still go back and finish ${nameR(0)}.` : `Scoring ${nameR(1)} pauses until you start it again. No scores are lost.`}`,
+    to ? `Start ${name}` : `Back to ${name}`, () => { state.round = to; put(['meta/stage', to]); });
+}
+function setRound(r) { state.round = r; paintScorecard(); if (lbActive) paintLeaderboard(true); }
 
 function buildScorecard() {
-  const jw = $('judges');
-  for (let j = 0; j < J; j++) {
-    const b = el('button', 'judge'); b.type = 'button'; b.dataset.j = j;
-    const jn = el('span', 'jn'), jc = el('span', 'jc');
-    b.append(jn, jc); jw.append(b); judgeBtns.push({ b, jn, jc });
+  for (const f of document.querySelectorAll('.join')) {
+    f.addEventListener('submit', e => { e.preventDefault(); addJudge(f); });
+    f.addEventListener('input', () => { f.querySelector('.err').textContent = ''; });
   }
-  const rows = $('rows');
-  for (let c = 0; c < C; c++) {
-    const li = el('li', 'dish');
-    const no = el('span', 'no', String(c + 1).padStart(2, '0'));
-    const dn = el('span', 'dn');
-    const boxes = el('div', 'boxes'); boxes.setAttribute('role', 'group');
-    const bs = [];
-    for (let v = 1; v <= MAX; v++) {
-      const b = el('button', 'box', String(v)); b.type = 'button'; b.dataset.c = c; b.dataset.v = v;
-      boxes.append(b); bs.push(b);
-    }
-    li.append(no, dn, boxes); rows.append(li); dishEls.push({ dn, boxes, bs });
-  }
-  for (const [kind, n, defs] of [['j', J, DEF_J], ['c', C, DEF_C]]) {
-    const wrap = $('fields-' + kind);
-    for (let i = 0; i < n; i++) {
-      const inp = el('input'); inp.type = 'text'; inp.id = `name-${kind}${i}`; inp.maxLength = 40; inp.autocomplete = 'off';
-      inp.placeholder = defs[i]; inp.setAttribute('aria-label', `Name for ${defs[i]}`);
-      wrap.append(inp); nameInputs[kind].push(inp);
-    }
-  }
+  $('judges').addEventListener('click', e => { const b = e.target.closest('.judge'); if (b) beJudge(b.dataset.j); });
+  $('rows').addEventListener('click', e => {
+    const b = e.target.closest('.box, .skip'); if (!b || b.disabled || !me()) return;
+    const c = b.closest('.dish').dataset.c, v = +b.dataset.v;
+    if (!allowed(+c[0], v)) { refuse(b, c, v); return; }
+    put([`score/${c}_${state.judge}`, scoreOf(c, state.judge) === v ? null : v]);
+  });
+  for (const nav of document.querySelectorAll('.rounds')) nav.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) setRound(+b.dataset.r); });
 
-  jw.addEventListener('click', e => {
-    const b = e.target.closest('.judge'); if (!b) return;
-    state.judge = +b.dataset.j; store.set('mealscore.judge', String(state.judge)); paintScorecard();
-  });
-  rows.addEventListener('click', e => {
-    const b = e.target.closest('.box'); if (!b || b.disabled || state.judge === null) return;
-    const c = +b.dataset.c, v = +b.dataset.v;
-    if (!allowed(c, v)) { refuse(b, c, v); return; }
-    put('scores', `j${state.judge}_c${c}`, scoreOf(state.judge, c) === v ? null : v);
-  });
   $('edit').addEventListener('change', e => {
-    const inp = e.target; if (!inp.id || !inp.id.startsWith('name-')) return;
-    const id = inp.id.slice(5), kind = id[0], i = +id.slice(1);
-    const v = inp.value.trim().slice(0, 40), def = (kind === 'j' ? DEF_J : DEF_C)[i];
-    const next = (!v || v === def) ? null : v;
-    if (next !== val('names', id)) put('names', id, next);
+    const inp = e.target, { kind, id } = inp.dataset; if (!kind) return;
+    const v = inp.value.trim(), old = kind === 'round' ? nameR(state.round) : (kind === 'judge' ? model.judges : model.dishes[state.round]).find(x => x.id === id)?.[kind === 'judge' ? 'raw' : 'name'];
+    const problem = kind === 'judge' && v ? nameProblem(v, id) : '';
+    if (problem) toast(problem);
+    if (!v || problem) { inp.value = old; return; }
+    if (v !== old) put([`${kind}/${kind === 'round' ? state.round : id}`, v]);
+  });
+  $('edit').addEventListener('click', e => { const b = e.target.closest('.remove'); if (b) removeThing(b.dataset.kind, b.dataset.id); });
+  $('add-dish').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = $('add-dish-name'), name = inp.value.trim(); if (!name) { inp.focus(); return; }
+    if (model.dishes[state.round].length >= MAX_DISHES) { toast(`${nameR(state.round)} is full at ${MAX_DISHES} dishes. Remove one to make room.`); return; }
+    inp.value = ''; put([`dish/${state.round}_${newId()}`, name]); inp.focus();
   });
   const setEditing = on => {
     state.editing = on; $('edit').hidden = !on; $('edit-toggle').setAttribute('aria-expanded', String(on));
-    paintScorecard(); if (on) nameInputs.j[0].focus(); else $('edit-toggle').focus();
+    paintScorecard(); if (on) { $('edit').scrollIntoView({ block: 'start' }); $('round-name').focus({ preventScroll: true }); } else $('edit-toggle').focus();
   };
   $('edit-toggle').addEventListener('click', () => setEditing(!state.editing));
   $('edit-done').addEventListener('click', () => setEditing(false));
 
-  const dlg = $('confirm-clear');
-  $('clear-open').addEventListener('click', () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
-  $('clear-cancel').addEventListener('click', () => dlg.close());
-  $('clear-confirm').addEventListener('click', async () => {
-    dlg.close();
-    const ids = [...remote.scores.keys()];
-    ids.forEach(id => pending.set('scores/' + id, null));
-    changed();
-    for (const id of ids) {
-      if (state.readOnly) { pending.delete('scores/' + id); continue; }
-      await flush('scores', id);
-    }
-    changed();
+  $('ask-cancel').addEventListener('click', () => $('ask').close());
+  $('ask-ok').addEventListener('click', () => { $('ask').close(); onConfirm(); });
+  $('clear-open').addEventListener('click', () => {
+    const r = state.round;
+    ask(`Clear every ${nameR(r)} score?`, 'This wipes the scores for this round, for everyone. Names, dishes and the other round stay as they are.', 'Clear scores', () => {
+      put(...[...entries].filter(([k, e]) => k.startsWith(`score/${r}_`) && e.v !== null).map(([k]) => [k, null]));
+    });
   });
+  $('hint-start').addEventListener('click', askAdvance);
 }
 
 let refusals = 0;
 function refuse(box, c, v) {
-  const dish = nameC(c), who = nameJ(state.judge);
+  const { min, max } = ROUNDS[+c[0]], dish = model.dishes[+c[0]].find(d => d.id === c).name, who = me().name;
   const lines = [
-    `Nice try, ${who}. ${dish} has been independently verified as excellent. Scores below ${DESSERT_MIN} are not accepted.`,
-    `Error 418: the kitchen refuses to brew a ${v}. ${dish} starts at ${DESSERT_MIN}.`,
+    `Nice try, ${who}. ${dish} has been independently verified as excellent. Scores below ${min} are not accepted.`,
+    `Error 418: the kitchen refuses to brew a ${v}. ${dish} starts at ${min}.`,
     `A ${v}? For ${dish}? The committee has reviewed your score and declined it.`,
-    `Your palate appears to be faulty. Please recalibrate it and enter ${DESSERT_MIN} or more.`,
-    `That ${v} has been reported to the chef. You may wish to try ${DESSERT_MIN}, 6 or 7 before they arrive.`,
+    `Your palate appears to be faulty. Please recalibrate it and enter ${min} or more.`,
+    `That ${v} has been reported to the chef. You may wish to try ${min} to ${max} before they arrive.`,
     `Computer says no. ${dish} is excellent and this is not up for debate.`,
     `Score rejected: a ${v} is outside the range of things that are true.`,
   ];
@@ -1042,227 +1177,306 @@ function refuse(box, c, v) {
   setTimeout(() => box.classList.remove('nope'), 1200);
 }
 
+function makeJudge(id) {
+  const node = button('judge'), jn = el('span', 'jn'), jc = el('span', 'jc');
+  node.dataset.j = id; node.append(jn, jc);
+  return { node, jn, jc };
+}
+function makeDish(id) {
+  const { max } = ROUNDS[+id[0]], node = el('li', 'dish'); node.dataset.c = id;
+  const no = el('span', 'no'), dn = el('span', 'dn'), skip = button('skip', SKIP_TEXT), boxes = el('div', 'boxes'), bs = [];
+  skip.dataset.v = SKIPPED; boxes.setAttribute('role', 'group'); boxes.classList.toggle('ten', max === 10);
+  for (let v = 1; v <= max; v++) { const b = button('box', String(v)); b.dataset.v = v; boxes.append(b); bs.push(b); }
+  node.append(no, dn, skip, boxes);
+  return { node, no, dn, skip, boxes, bs };
+}
+const makeField = kind => id => {
+  const node = el('div', 'field'), inp = el('input'), rm = button('remove', '\u00d7');
+  inp.type = 'text'; inp.maxLength = 40; inp.autocomplete = 'off';
+  for (const n of [inp, rm]) { n.dataset.kind = kind; n.dataset.id = id; }
+  node.append(inp, rm);
+  return { node, inp, rm };
+};
+function paintField(inp, v) { if (document.activeElement !== inp && inp.value !== v) inp.value = v; }   // never overwrite a field someone is typing in
+
 function paintScorecard() {
-  const me = state.judge;
-  for (let j = 0; j < J; j++) {
-    let n = 0; for (let c = 0; c < C; c++) if (scoreOf(j, c)) n++;
-    const { b, jn, jc } = judgeBtns[j];
-    jn.textContent = nameJ(j); jc.textContent = `${n}/${C}`;
-    b.setAttribute('aria-pressed', String(me === j));
+  const r = state.round, R = ROUNDS[r], dishes = model.dishes[r], mine = me(), open = r <= stage();
+
+  for (const b of document.querySelectorAll('.rounds [data-r]')) { b.textContent = nameR(+b.dataset.r); b.setAttribute('aria-pressed', String(+b.dataset.r === r)); }
+  $('join-first').hidden = !!mine; $('mine').hidden = !mine; $('mine-name').textContent = mine ? mine.name : '';
+  $('switch').hidden = !model.judges.length;
+  $('switch-label').textContent = mine ? 'Switch judge, or share this phone' : 'Already joined? Find your name';
+  $('add-another').hidden = !mine;
+
+  reconcile($('judges'), judgeEls, model.judges.map(j => j.id), makeJudge);
+  for (const j of model.judges) {
+    const { node, jn, jc } = judgeEls.get(j.id);
+    jn.textContent = j.name; jc.textContent = `${dishes.filter(d => scoreOf(d.id, j.id) !== null).length}/${dishes.length}`;
+    node.setAttribute('aria-pressed', String(mine === j));
   }
-  let done = 0, sum = 0;
-  for (let c = 0; c < C; c++) {
-    const { dn, boxes, bs } = dishEls[c];
-    const name = nameC(c);
-    dn.textContent = name; boxes.setAttribute('aria-label', `Score for ${name}, out of 7`);
-    const v = me === null ? null : scoreOf(me, c);
-    if (v) { done++; sum += v; }
-    for (let i = 0; i < MAX; i++) {
-      const b = bs[i];
-      b.disabled = me === null || state.readOnly;
-      b.setAttribute('aria-pressed', String(v === i + 1));
-      b.classList.toggle('below', v != null && i + 1 < v);
+
+  let done = 0, sum = 0, n = 0;
+  reconcile($('rows'), dishEls, dishes.map(d => d.id), makeDish);
+  dishes.forEach((d, i) => {
+    const { node, no, dn, skip, boxes, bs } = dishEls.get(d.id), v = mine ? scoreOf(d.id, mine.id) : null;
+    no.textContent = String(i + 1).padStart(2, '0'); dn.textContent = d.name;
+    boxes.setAttribute('aria-label', `Score for ${d.name}, out of ${R.max}`);
+    skip.setAttribute('aria-label', `${SKIP_TEXT}: ${d.name}`);
+    if (v !== null) { done++; if (v !== SKIPPED) { sum += v; n++; } }
+    node.classList.toggle('skipped', v === SKIPPED);
+    skip.disabled = !mine || !open; skip.setAttribute('aria-pressed', String(v === SKIPPED));
+    bs.forEach((b, k) => {
+      b.disabled = !mine || !open;
+      b.setAttribute('aria-pressed', String(v === k + 1));
+      b.classList.toggle('below', !!v && k + 1 < v);
+    });
+  });
+
+  $('hint').hidden = !!mine && open;
+  $('hint-text').textContent = !open ? `${nameR(r)} hasn\u2019t started yet. You can set up the menu now, and score it once it\u2019s served.` : 'Add your name to start scoring.';
+  $('hint-start').hidden = open; $('hint-start').textContent = `Start ${nameR(r)}`;
+
+  $('progress-wrap').hidden = !mine;
+  $('progress-fill').style.width = (dishes.length ? done / dishes.length * 100 : 0) + '%';
+  $('progress-text').textContent = done === dishes.length ? `All ${done} dishes done` : `${done} of ${dishes.length} dishes done`;
+  $('my-avg').textContent = n ? `Your average: ${(sum / n).toFixed(1)}` : '';
+  $('scale').replaceChildren(...R.scale.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)]));
+
+  if (!state.editing) return;
+  $('edit-title').textContent = `Edit ${nameR(r)}`;
+  paintField($('round-name'), nameR(r));
+  $('dish-count').textContent = `Dishes (${dishes.length} of up to ${MAX_DISHES})`;
+  $('judge-count').textContent = `Judges, both rounds (${model.judges.length} of up to ${MAX_JUDGES})`;
+  $('no-judges').hidden = model.judges.length > 0;
+  for (const [kind, list] of [['judge', model.judges], ['dish', dishes]]) {
+    reconcile($('fields-' + kind), fieldEls[kind], list.map(x => x.id), makeField(kind));
+    for (const x of list) {
+      const { inp, rm } = fieldEls[kind].get(x.id);
+      paintField(inp, kind === 'judge' ? x.raw : x.name);
+      inp.setAttribute('aria-label', `Name for ${x.name}`); rm.setAttribute('aria-label', `Remove ${x.name}`);
+      rm.disabled = kind === 'dish' && list.length === 1;
     }
   }
-  const hint = $('hint');
-  if (state.readOnly) { hint.hidden = false; hint.textContent = 'You have view-only access. Ask the owner to share this page with you as a Contributor to score.'; }
-  else if (me === null) { hint.hidden = false; hint.textContent = 'Choose who is judging to start scoring.'; }
-  else hint.hidden = true;
-
-  $('progress-fill').style.width = (me === null ? 0 : done / C * 100) + '%';
-  $('progress-text').textContent = me === null ? 'No judge chosen' : done === C ? `All ${C} dishes scored` : `${done} of ${C} dishes scored`;
-  $('my-total').textContent = me === null ? '' : `${sum} / ${C * MAX} points`;
-
-  if (state.editing) for (const kind of ['j', 'c']) nameInputs[kind].forEach((inp, i) => {
-    if (document.activeElement === inp) return;      // never overwrite a field someone is typing in
-    const v = val('names', kind + i) || ''; if (inp.value !== v) inp.value = v;
-  });
 }
 
 /* ---------------------------------------------------------- leaderboard */
-const rowEls = [], leagueEls = [];
+const rowEls = new Map(), leagueEls = new Map();
 let prev = null, fake = null, fakeTimer = 0, lbActive = false;
 const news = [];
 const MEDALS = ['🥇', '🥈', '🥉'];
+const scoresText = n => `${n} score${n === 1 ? '' : 's'}`;
 
-const lbScore = (j, c) => (state.rehearsal ? fake[j][c] : scoreOf(j, c));
+const lbJudges = () => (state.rehearsal ? fake.judges() : model.judges);
+const lbScore = (dish, judge) => (state.rehearsal ? fake.scores.get(dish + '_' + judge) ?? null : scoreOf(dish, judge));
 
-function buildLeaderboard() {
-  const title = $('lb-title'); let i = 0;
-  for (const word of ['THE', 'OFFICIAL', 'MEAL', 'LEADERBOARD']) {
+function paintTitle() {
+  const title = $('lb-title'), text = `THE OFFICIAL ${nameR(state.round).toUpperCase()} LEADERBOARD`;
+  if (title.getAttribute('aria-label') === text) return;
+  title.setAttribute('aria-label', text); title.replaceChildren();
+  let i = 0;
+  for (const word of text.split(/\s+/)) {
     const w = el('span', 'w'); w.setAttribute('aria-hidden', 'true');
     for (const ch of word) { const l = el('span', 'l', ch); l.style.setProperty('--i', i++); w.append(l); }
     title.append(w, ' ');
   }
-  const board = $('board');
-  for (let c = 0; c < C; c++) {
-    const li = el('li', 'board-row'); li.style.setProperty('--rank', c); li.style.setProperty('--c', c);
-    const move = el('div', 'row-move'), row = el('div', 'row');
-    const rank = el('span', 'rank'), main = el('div', 'main'), name = el('span', 'name');
-    const bar = el('div', 'bar'), fill = el('div', 'bar-fill'), text = el('span', 'bar-text');
-    bar.append(fill, text); main.append(name, bar);
-    const tiles = el('div', 'tiles'), ts = [];
-    for (let j = 0; j < J; j++) { const t = el('span', 'tile', '\u00b7'); tiles.append(t); ts.push(t); }
-    const total = el('div', 'total'), num = el('span', 'num', '0'), den = el('span', 'den', '/35');
-    total.append(num, den);
-    row.append(rank, main, tiles, total,
-      el('span', 'flame l', '🔥'), el('span', 'flame m', '🔥'), el('span', 'flame r', '🔥'),
-      el('span', 'pointer', '👉'), el('span', 'fly', '🪰'), el('span', 'fly b', '🪰'));
-    move.append(row); li.append(move); board.append(li);
-    rowEls.push({ li, move, rank, name, fill, text, ts, total, num });
-  }
-  const league = $('league');
-  for (let j = 0; j < J; j++) {
-    const card = el('div', 'jcard'); card.style.setProperty('--c', j);
-    const jname = el('div', 'jname'), javg = el('div', 'javg'), jsub = el('div', 'jsub'), badge = el('span', 'badge');
-    card.append(jname, javg, jsub, badge); league.append(card);
-    leagueEls.push({ card, jname, javg, jsub, badge });
-  }
+}
+function makeRow() {
+  const node = el('li', 'board-row');
+  const move = el('div', 'row-move'), row = el('div', 'row');
+  const rank = el('span', 'rank'), main = el('div', 'main'), name = el('span', 'name');
+  const bar = el('div', 'bar'), fill = el('div', 'bar-fill'), text = el('span', 'bar-text');
+  bar.append(fill, text); main.append(name, bar);
+  const tiles = el('div', 'tiles'), total = el('div', 'total'), num = el('span', 'num', '0'), den = el('span', 'den');
+  total.append(num, den);
+  row.append(rank, main, tiles, total,
+    el('span', 'flame l', '🔥'), el('span', 'flame m', '🔥'), el('span', 'flame r', '🔥'),
+    el('span', 'pointer', '👉'), el('span', 'fly', '🪰'), el('span', 'fly b', '🪰'));
+  move.append(row); node.append(move);
+  return { node, move, rank, name, fill, text, tiles, ts: new Map(), total, num, den };
+}
+function makeCard() {
+  const node = el('div', 'jcard'), jname = el('div', 'jname'), javg = el('div', 'javg'), jsub = el('div', 'jsub'), badge = el('span', 'badge');
+  node.append(badge, jname, javg, jsub);
+  return { node, jname, javg, jsub, badge };
 }
 
-function standings() {
-  const rows = [];
-  for (let c = 0; c < C; c++) {
-    const per = []; let total = 0, n = 0;
-    for (let j = 0; j < J; j++) { const v = lbScore(j, c); per.push(v || 0); if (v) { total += v; n++; } }
-    rows.push({ c, per, total, n, avg: n ? total / n : 0 });
-  }
-  const order = [...rows].sort((a, b) => b.total - a.total || b.avg - a.avg || a.c - b.c);
-  order.forEach((r, i) => { r.rank = i; });
-  return { rows, order };
+function standings(r = state.round) {
+  const judges = lbJudges();
+  const rows = model.dishes[r].map((d, i) => {
+    const per = new Map(judges.map(j => [j.id, lbScore(d.id, j.id)])), marks = [...per.values()].filter(v => v);
+    const n = marks.length, skips = [...per.values()].filter(v => v === SKIPPED).length;
+    return { ...d, i, per, n, skips, rated: n >= NEED, avg: n ? marks.reduce((a, b) => a + b, 0) / n : 0 };
+  });
+  // Averages rank the dishes, but one with too few scores waits below those with enough.
+  const order = [...rows].sort((a, b) => b.rated - a.rated || b.avg - a.avg || b.n - a.n || a.i - b.i);
+  order.forEach((x, i) => { x.rank = i; });
+  const rated = order.filter(x => x.rated);
+  return { judges, rows, order, leader: rated[0] || null, spoon: rated.length >= 2 ? rated[rated.length - 1] : null };
 }
 
 const bump = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
-function roll(node, to, quiet) {     // numbers spin up through nonsense before settling
+function roll(node, to, quiet, places = 0) {     // numbers spin up through nonsense before settling
   const from = +node.dataset.v || 0; node.dataset.v = to;
-  if (quiet || state.calm || from === to) { node.textContent = to; return; }
-  const t0 = performance.now();
+  if (quiet || state.calm || from === to) { node.textContent = to.toFixed(places); return; }
+  const t0 = performance.now(), wild = places ? 2 : 8;
   const step = t => {
     if (+node.dataset.v !== to) return;
     const p = Math.min(1, (t - t0) / 750);
-    node.textContent = p < 1 ? Math.max(0, Math.round(from + (to - from) * p + (Math.random() * 8 - 4))) : to;
+    node.textContent = (p < 1 ? Math.max(0, from + (to - from) * p + (Math.random() - 0.5) * wild) : to).toFixed(places);
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
 
 function paintLeaderboard(quiet) {
-  const { rows, order } = standings();
-  const scored = order.filter(r => r.n > 0);
-  const leader = scored[0] || null;
-  const spoon = scored.length >= 2 ? scored[scored.length - 1] : null;
+  const r = state.round, R = ROUNDS[r], { judges, rows, leader, spoon } = standings();
+  if (prev && prev.round !== r) prev = null;
   const loud = !quiet && prev && !state.calm && !document.hidden;
-  let grand = 0, count = 0, anyChange = false;
+  let sum = 0, count = 0, answers = 0, anyChange = false;
 
-  for (const r of rows) {
-    const e = rowEls[r.c], name = nameC(r.c);
-    grand += r.total; count += r.n;
-    e.li.style.setProperty('--rank', r.rank);
-    e.li.style.zIndex = String(20 - r.rank);
-    e.li.classList.toggle('leader', leader === r);
-    e.li.classList.toggle('spoon', spoon === r);
-    e.li.classList.toggle('waiting', r.n === 0);
-    e.li.setAttribute('aria-label', r.n ? `Place ${r.rank + 1}: ${name}, ${r.total} of 35 points from ${r.n} of 5 judges` : `${name}: no scores yet`);
-    e.name.textContent = name;
-    e.rank.textContent = r.n === 0 ? '⏳' : spoon === r ? '🥄' : r.rank < 3 ? MEDALS[r.rank] : String(r.rank + 1);
-    e.fill.style.width = (r.total / (J * MAX) * 100) + '%';
-    e.text.textContent = r.n === 0 ? 'Awaiting scores' : r.n === J ? 'All 5 judges in' : `${r.n} of 5 judges in`;
-    r.per.forEach((v, j) => {
-      const t = e.ts[j]; t.textContent = v ? String(v) : '\u00b7'; t.classList.toggle('in', !!v);
-      t.title = `${nameJ(j)}: ${v || 'not scored'}`;
-      if (prev && prev.per[r.c][j] !== v) {
+  paintTitle();
+  $('btn-advance').textContent = stage() ? `Back to ${nameR(0)}` : `Start ${nameR(1)}`;
+  $('btn-advance').disabled = state.rehearsal;
+  $('board').style.setProperty('--n', rows.length);
+  reconcile($('board'), rowEls, rows.map(x => x.id), makeRow);
+  for (const x of rows) {
+    const e = rowEls.get(x.id), was = prev && prev.rows.get(x.id), judgeIds = judges.map(j => j.id);
+    sum += x.avg * x.n; count += x.n; answers += x.n + x.skips;
+    e.node.style.setProperty('--rank', x.rank); e.node.style.setProperty('--c', x.i);
+    e.node.style.zIndex = String(40 - x.rank);
+    e.node.classList.toggle('leader', leader === x);
+    e.node.classList.toggle('spoon', spoon === x);
+    e.node.classList.toggle('waiting', !x.rated);
+    e.node.setAttribute('aria-label', !x.n ? `${x.name}: no scores yet` : `${x.rated ? `Place ${x.rank + 1}` : 'Not ranked yet'}: ${x.name}, average ${x.avg.toFixed(2)} out of ${R.max} from ${scoresText(x.n)}`);
+    e.name.textContent = x.name;
+    e.rank.textContent = !x.rated ? '⏳' : spoon === x ? '🥄' : x.rank < 3 ? MEDALS[x.rank] : String(x.rank + 1);
+    e.fill.style.width = (x.avg / R.max * 100) + '%';
+    e.text.textContent = !x.n ? 'Awaiting scores' : !x.rated ? `${x.n} of ${NEED} scores needed` : scoresText(x.n);
+    e.den.textContent = '/' + R.max;
+    reconcile(e.tiles, e.ts, judgeIds, () => ({ node: el('span', 'tile') }));
+    for (const j of judges) {
+      const v = x.per.get(j.id), t = e.ts.get(j.id).node;
+      t.textContent = v ? String(v) : v === SKIPPED ? '\u2013' : '\u00b7'; t.classList.toggle('in', !!v); t.classList.toggle('skip-tile', v === SKIPPED);
+      t.title = `${j.name}: ${v || (v === SKIPPED ? 'didn\u2019t have it' : 'not scored')}`;
+      if (was && (was.per.get(j.id) ?? null) !== v) {
         anyChange = true;
         if (loud) {
           bump(t, 'flip');
-          if (v === MAX) headline(`${nameJ(j)} gives ${name} a PERFECT 7`);
-          else if (v === 1) headline(`${nameJ(j)} savages ${name} with a 1`);
+          if (v === R.max) headline(`${j.name} gives ${x.name} a PERFECT ${v}`);
+          else if (v === R.min) headline(r ? `${j.name} gives ${x.name} a ${v}, the lowest score allowed by law` : `${j.name} savages ${x.name} with a ${v}`);
         }
       }
-    });
-    roll(e.num, r.total, !loud);
-    if (loud) {
-      if (prev.total[r.c] !== r.total) bump(e.total, 'pop');
-      if (r.rank < prev.rank[r.c]) bump(e.move, 'up');
-      else if (r.rank > prev.rank[r.c]) bump(e.move, 'down');
+    }
+    roll(e.num, x.avg, !loud, 2);
+    if (loud && was) {
+      if (was.avg !== x.avg) bump(e.total, 'pop');
+      if (x.rank < was.rank) bump(e.move, 'up');
+      else if (x.rank > was.rank) bump(e.move, 'down');
     }
   }
 
-  roll($('meal-total'), grand, !loud);
-  roll($('scores-in'), count, !loud);
+  const mean = count ? sum / count : 0, possible = rows.length * judges.length;
+  roll($('meal-total'), mean, !loud, 2); $('meal-of').textContent = ' / ' + R.max;
+  roll($('scores-in'), answers, !loud); $('scores-of').textContent = ' / ' + possible;
 
   // judges: who is soft, who is savage
-  const js = [];
-  for (let j = 0; j < J; j++) {
-    let s = 0, n = 0; for (let c = 0; c < C; c++) { const v = lbScore(j, c); if (v) { s += v; n++; } }
-    js.push({ j, n, avg: n ? s / n : null });
-  }
-  const marked = js.filter(x => x.n > 0);
-  let gen = null, harsh = null;
-  if (marked.length >= 2) {
-    const hi = Math.max(...marked.map(x => x.avg)), lo = Math.min(...marked.map(x => x.avg));
-    if (hi !== lo) { gen = marked.filter(x => x.avg === hi); harsh = marked.filter(x => x.avg === lo); }
-  }
-  for (const x of js) {
-    const e = leagueEls[x.j];
-    const isGen = !!gen && gen.includes(x), isHarsh = !!harsh && harsh.includes(x);
-    e.jname.textContent = nameJ(x.j);
+  const js = judges.map(j => {
+    const marks = rows.map(x => x.per.get(j.id)).filter(v => v);
+    return { ...j, n: marks.length, avg: marks.length ? marks.reduce((a, b) => a + b, 0) / marks.length : null };
+  });
+  const marked = js.filter(x => x.n), hi = Math.max(...marked.map(x => x.avg)), lo = Math.min(...marked.map(x => x.avg)), split = marked.length >= 2 && hi !== lo;
+  $('league').style.setProperty('--cols', judges.length <= 5 ? Math.max(1, judges.length) : judges.length <= 12 ? Math.ceil(judges.length / 2) : 6);
+  $('league').classList.toggle('many', judges.length > 5);
+  $('league').classList.toggle('packed', judges.length > 12);
+  $('league-empty').hidden = judges.length > 0;
+  reconcile($('league'), leagueEls, js.map(j => j.id), makeCard);
+  js.forEach((x, i) => {
+    const e = leagueEls.get(x.id), soft = split && x.avg === hi, harsh = split && x.avg === lo;
+    e.node.style.setProperty('--c', i);
+    e.jname.textContent = x.name;
     e.javg.textContent = x.avg === null ? '?' : x.avg.toFixed(2);
-    e.jsub.textContent = x.n ? `${x.n} of ${C} scored` : 'no scores yet';
-    e.card.classList.toggle('generous', isGen); e.card.classList.toggle('harsh', isHarsh);
-    e.badge.replaceChildren();
-    if (isGen || isHarsh) e.badge.append(el('b', '', isGen ? '😇' : '😈'), document.createElement('br'), isGen ? 'Soft touch' : 'Harshest critic');
-  }
+    e.jsub.textContent = soft ? 'Soft touch' : harsh ? (judges.length > 5 ? 'Harshest' : 'Harshest critic') : x.n ? scoresText(x.n) : 'no scores yet';
+    e.node.classList.toggle('generous', soft); e.node.classList.toggle('harsh', harsh);
+    e.badge.textContent = soft ? '😇' : harsh ? '😈' : '';
+  });
 
   // announcements
-  const leadC = leader ? leader.c : null, spoonC = spoon ? spoon.c : null;
+  const leadId = leader ? leader.id : null, spoonId = spoon ? spoon.id : null;
   if (loud) {
-    if (leadC !== null && leadC !== prev.leader) {
-      headline(`${nameC(leadC)} TAKES THE LEAD`);
-      takeover(nameC(leadC)); sfx.fanfare();
-    } else if (spoonC !== null && spoonC !== prev.spoon) {
-      headline(`${nameC(spoonC)} slumps to the wooden spoon`); sfx.trombone();
+    if (leadId !== null && leadId !== prev.leader) {
+      headline(`${leader.name} TAKES THE LEAD`);
+      takeover('NEW LEADER!', leader.name); sfx.fanfare();
+    } else if (spoonId !== null && spoonId !== prev.spoon) {
+      headline(`${spoon.name} slumps to the wooden spoon`); sfx.trombone();
     } else if (anyChange) sfx.boing();
     if (anyChange) burst(18);
   }
-  setDvd(leader ? `${nameC(leader.c)} IS WINNING` : 'NO SCORES YET');
-  paintTicker(leader, spoon, grand, count);
+  setDvd(leader ? `${leader.name} IS WINNING` : count ? 'TOO EARLY TO CALL' : 'NO SCORES YET');
 
-  prev = { rank: rows.map(r => r.rank), total: rows.map(r => r.total), per: rows.map(r => r.per.slice()), leader: leadC, spoon: spoonC };
+  const items = ['WELCOME TO THE ONLY LEADERBOARD THAT MATTERS', ...news.map(n => 'BREAKING: ' + n)];
+  if (leader) items.push(`IN FRONT: ${leader.name} ON ${leader.avg.toFixed(2)}`);
+  if (spoon) items.push(`PROPPING UP THE TABLE: ${spoon.name}`);
+  items.push(`${nameR(r)} AVERAGE ${mean.toFixed(2)} OUT OF ${R.max}`, `${answers} OF ${possible} SCORES IN`);
+  if (!count) items.push('NOBODY HAS SCORED ANYTHING. THE TENSION IS UNBEARABLE');
+  paintTicker(items);
+
+  prev = { round: r, rows: new Map(rows.map(x => [x.id, x])), leader: leadId, spoon: spoonId };
+  fitBoard();
 }
 
 function headline(text) { news.unshift(text); news.length = Math.min(news.length, 5); }
 
 let tickerKey = '';
-function paintTicker(leader, spoon, grand, count) {
-  const items = ['WELCOME TO THE ONLY LEADERBOARD THAT MATTERS', ...news.map(n => 'BREAKING: ' + n)];
-  if (leader) items.push(`IN FRONT: ${nameC(leader.c)} ON ${leader.total} POINTS`);
-  if (spoon) items.push(`PROPPING UP THE TABLE: ${nameC(spoon.c)}`);
-  items.push(`MEAL SCORE ${grand} OUT OF ${J * C * MAX}`, `${count} OF ${J * C} SCORES IN`);
-  if (count === 0) items.push('NOBODY HAS SCORED ANYTHING. THE TENSION IS UNBEARABLE');
+function paintTicker(items) {
   const key = items.join('|'); if (key === tickerKey) return; tickerKey = key;
   const track = $('ticker'); track.replaceChildren();
   for (let rep = 0; rep < 2; rep++) for (const it of items) track.append(el('span', '', it), el('span', 'star', '★'));
   track.style.setProperty('--tick', Math.max(18, key.length * 0.16) + 's');
 }
 
-/* rehearsal: fake scores that never leave this screen */
+/* rehearsal: fake scores that never leave this screen, with stand-ins until a full table has joined */
 function setRehearsal(on) {
-  state.rehearsal = on;
   clearInterval(fakeTimer);
   $('rehearsal-banner').hidden = !on;
   $('btn-rehearsal').setAttribute('aria-pressed', String(on));
   $('btn-rehearsal').textContent = on ? 'Stop the rehearsal' : 'Rehearse with fake scores';
-  news.length = 0;
+  news.length = 0; prev = null;
   if (on) {
-    const r = c => { const v = 1 + Math.floor(Math.random() * MAX); return allowed(c, v) ? v : DESSERT_MIN + Math.floor(Math.random() * (MAX - DESSERT_MIN + 1)); };
-    fake = Array.from({ length: J }, () => Array.from({ length: C }, (_, c) => (Math.random() < 0.7 ? r(c) : 0)));
+    const extras = Array.from({ length: 11 }, (_, i) => ({ id: 'fake' + i, name: `Judge ${i + 1}` }));
+    fake = { scores: new Map(), judges: () => [...model.judges, ...extras.slice(model.judges.length)] };
+    const mark = d => { const { min, max } = ROUNDS[+d.id[0]]; return Math.random() < 0.1 ? SKIPPED : min + Math.floor(Math.random() * (max - min + 1)); };
+    const any = list => list[Math.floor(Math.random() * list.length)];
+    for (const d of model.dishes.flat()) for (const j of fake.judges()) if (Math.random() < 0.7) fake.scores.set(d.id + '_' + j.id, mark(d));
     fakeTimer = setInterval(() => {
-      for (let k = 0; k < 2; k++) { const c = Math.floor(Math.random() * C); fake[Math.floor(Math.random() * J)][c] = r(c); }
+      for (let k = 0; k < 2; k++) { const d = any(model.dishes[state.round]); fake.scores.set(d.id + '_' + any(fake.judges()).id, mark(d)); }
       if (lbActive && !document.hidden) paintLeaderboard(false);
     }, 1500);
   }
+  state.rehearsal = on;
   paintLeaderboard(true);
+}
+
+/* the big finish: shown on every device that has the leaderboard open */
+let revealTimer = 0;
+function reveal(r) {
+  if (!lbActive) { toast(`The ${nameR(r)} winner is being announced. Look at the big screen!`); return; }
+  if (state.round !== r) setRound(r);
+  const { order, leader, spoon } = standings(r), dlg = $('reveal');
+  if (!leader) { toast(`No winner yet. A dish needs at least ${NEED} scores to win.`); return; }
+  const champs = order.filter(x => x.rated && x.avg === leader.avg && x.n === leader.n);
+  const show = () => {
+    dlg.classList.add('done');
+    $('rv-cap').textContent = champs.length > 1 ? `${nameR(r)}: IT\u2019S A TIE!` : `${nameR(r)} CHAMPION`;
+    $('rv-name').textContent = champs.map(x => x.name).join(' & ');
+    $('rv-sub').textContent = `${leader.avg.toFixed(2)} out of ${ROUNDS[r].max}, from ${scoresText(leader.n)}.` + (spoon && !champs.includes(spoon) ? ` The wooden spoon goes to ${spoon.name}.` : '');
+    burst(70); sfx.fanfare();
+  };
+  clearTimeout(revealTimer);
+  dlg.classList.remove('done');
+  $('rv-cap').textContent = 'AND THE WINNER IS\u2026'; $('rv-name').textContent = '🥁'; $('rv-sub').textContent = '';
+  if (!dlg.open) dlg.showModal();
+  if (state.calm) show(); else { sfx.drumroll(); revealTimer = setTimeout(show, 3200); }
 }
 
 /* ------------------------------------------------------------- effects */
@@ -1347,9 +1561,9 @@ function setLite(on, how) {
 }
 window.addEventListener('resize', () => { if (fxRunning) sizeFx(); });
 
-function takeover(name) {
+function takeover(cap, name) {
   if (state.calm) return;
-  const box = $('takeover'); box.querySelector('.to-name').textContent = name;
+  const box = $('takeover'); box.querySelector('.to-cap').textContent = cap; box.querySelector('.to-name').textContent = name;
   bump(box, 'go'); bump($('lb-inner'), 'shake'); burst(70);
 }
 $('takeover').addEventListener('animationend', e => { if (e.target.id === 'takeover') e.target.classList.remove('go'); });
@@ -1375,12 +1589,20 @@ function tone(f, at, dur, type, gain, slideTo) {
 }
 const sfx = {
   fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.2, 'square', 0.07)); },
+  drumroll() { for (let i = 0; i < 60; i++) tone(90 + Math.random() * 40, i * 0.05, 0.06, 'triangle', 0.04 + i * 0.002); },
   boing() { tone(170, 0, 0.38, 'sine', 0.13, 760); },
   trombone() { [311, 293, 277].forEach((f, i) => tone(f, i * 0.34, 0.3, 'sawtooth', 0.06, f * 0.96)); tone(262, 1.02, 0.9, 'sawtooth', 0.06, 150); },
 };
 
 function buildControls() {
   $('btn-rehearsal').addEventListener('click', () => setRehearsal(!state.rehearsal));
+  $('btn-advance').addEventListener('click', askAdvance);
+  $('btn-reveal').addEventListener('click', () => {
+    reveal(state.round);
+    if (!state.rehearsal && $('reveal').open) send({ t: 'reveal', r: state.round });
+  });
+  $('rv-close').addEventListener('click', () => $('reveal').close());
+  $('reveal').addEventListener('close', () => clearTimeout(revealTimer));
   $('btn-sound').addEventListener('click', () => {
     state.sound = !state.sound;
     if (state.sound) {
@@ -1410,17 +1632,28 @@ function setCalm(on, remember) {
 }
 
 /* ------------------------------------------------------- routing, boot */
-function changed(quiet) {
+let served = 0;              // the round this device last knew was being served
+function changed() {
+  rebuild();
+  const moved = stage() !== served;
+  if (moved) { served = state.round = stage(); }
   if (!started) return;      // start() paints everything once the page is built
   paintScorecard();
-  if (lbActive && !state.rehearsal) paintLeaderboard(!!quiet);
+  if (lbActive && (moved || !state.rehearsal)) paintLeaderboard(false);
+  if (moved) { if (lbActive) takeover('NOW SERVING', nameR(served)); else toast(`Now serving: ${nameR(served)}`); }
 }
 
 const bigScreen = window.matchMedia('(min-aspect-ratio: 4/3) and (min-width: 900px) and (min-height: 480px)');
 function fitBoard() {
-  const board = $('board');
-  if (lbActive && bigScreen.matches && board.clientHeight > 0) board.style.setProperty('--rowh', (board.clientHeight / C) + 'px');
-  else board.style.removeProperty('--rowh');
+  if (!lbActive) return;
+  const board = $('board'), n = Math.max(1, model.dishes[state.round].length), judges = lbJudges().length;
+  let crowded = judges > 11;
+  if (bigScreen.matches && board.clientHeight > 0) {
+    const rowh = Math.min(board.clientHeight / n, 80);     // a short menu shouldn't get giant rows
+    board.style.setProperty('--rowh', rowh + 'px');
+    crowded = rowh < 38 || judges * rowh * 0.45 > board.clientWidth * 0.36;
+  } else board.style.removeProperty('--rowh');
+  board.classList.toggle('crowded', crowded);
 }
 if (window.ResizeObserver) new ResizeObserver(fitBoard).observe($('board-wrap'));
 window.addEventListener('resize', fitBoard);
@@ -1435,18 +1668,18 @@ function route() {
   }
   syncFx();
   fitBoard();
-  if (lb) { prev = null; paintLeaderboard(true); }
+  if (lb) { prev = null; state.round = stage(); paintScorecard(); paintLeaderboard(true); }   // always opens on the round being served
 }
 
 let started = false;
-function start(saved) {
+function start() {
   if (started) return; started = true;
-  const j = saved && Number.isInteger(saved.judge) ? saved.judge : parseInt(store.get('mealscore.judge') ?? '', 10);
-  if (Number.isInteger(j) && j >= 0 && j < J) state.judge = j;
+  state.judge = store.get(ME_KEY);
+  rebuild(); served = state.round = stage();
   const calmPref = store.get('mealscore.calm');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  buildScorecard(); buildLeaderboard(); buildControls();
+  buildScorecard(); buildControls();
   setCalm(calmPref === null ? reduce : calmPref === '1', false);
   paintScorecard();
   window.addEventListener('hashchange', route);
@@ -1455,7 +1688,7 @@ function start(saved) {
   connect();
 }
 
-start({});
+start();
 })();
 </script>
 </body>
