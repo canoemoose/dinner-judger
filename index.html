@@ -1232,7 +1232,7 @@ function react(box, r, v) {
   fly('words', words, [{ transform: 'translateY(0) scale(0.2) rotate(-20deg)' }, { transform: 'translateY(-52px) scale(1.1) rotate(5deg)', offset: 0.25 }, { transform: 'translateY(-56px) rotate(-3deg)', offset: 0.75 }, { transform: 'translateY(-90px) rotate(-3deg)', opacity: 0 }], 1100);
   for (let i = 0; i < 6; i++) { const a = Math.PI * 2 * i / 6; fly('bit', emoji, [{ transform: 'scale(0.4)' }, { transform: `translate(${Math.cos(a) * 90}px, ${Math.sin(a) * 90}px) rotate(${i % 2 ? 400 : -400}deg)`, opacity: 0 }], 900); }
 }
-function setSilly(on) { document.body.classList.toggle('silly', on); $('silly-toggle').textContent = on ? 'Make it sensible' : 'Make it silly again'; }
+function setSilly(on) { document.body.classList.toggle('silly', on); $('silly-toggle').textContent = on ? 'Make it boring' : 'Make it silly again'; }
 
 /* ------------------------------------------------------------ scorecard */
 const judgeEls = new Map(), dishEls = new Map(), fieldEls = { judge: new Map(), dish: new Map() };
