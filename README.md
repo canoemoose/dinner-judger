@@ -63,25 +63,38 @@ Timings assume a 5 kg turkey, one oven, and lunch at 3pm. Lunch will not be at 3
 | 09:30 | Take the turkey out of the fridge. Make the Yorkshire batter and leave it to rest. It will be the last one of you to do so. |
 | 10:15 | Oven to 180°C (160°C fan). Butter the turkey more than feels appropriate. |
 | 10:30 | Turkey in: 20 minutes per kilo, plus 90 minutes. |
+| 10:31 | Check the turkey. Nothing has happened. |
+| 10:31 | Check the turkey. It is still 10:31. |
 | 11:00 | Somebody asks if they can help. Give them the sprouts. |
 | 11:30 | Baste. Put an onion, cloves and a bay leaf in warm milk for the bread sauce. Defend bread sauce to a guest who has never seen it before. |
 | 12:30 | Baste. Have a small sherry, for the gravy. |
+| 12:31 to 13:14 | Missing. Nobody can account for this period. See sherry. |
 | 13:15 | Parboil the potatoes for 10 minutes, drain, and shake them until they look upset. Put the fat in to heat. |
 | 13:40 | Turkey out. It is done at 75°C in the thickest part, and not when an uncle says so. Cover it and let it rest. Do not let anybody "just have a bit". |
+| 1987 | A relative begins a story. |
 | 13:45 | Oven to 200°C (180°C fan). Potatoes in. |
 | 13:55 | Parsnips and stuffing in. |
 | 14:00 | Pigs in blankets in. Count them. Write the number down. |
+| 13:20 | Put the plates in to warm. You should have done this by now. |
 | 14:30 | Gravy, from the turkey tin. This is the most important thing you will do all year. Finish the bread sauce. |
 | 14:35 | Everything that is golden comes out and keeps warm. Oven to 220°C (200°C fan), Yorkshire tin in with a little fat until it smokes. |
 | 14:40 | Yorkshire batter in. **Nobody opens the oven door.** Station a guard. |
+| 14:41 | Four hours pass. |
+| 14:42 | The guard is relieved. |
 | 14:45 | Carrots on. |
 | 14:52 | Sprouts on, for 6 minutes. Not since November. |
 | 14:55 | Count the pigs in blankets again. Begin the inquiry. |
+| 14:12 | The pigs in blankets are eaten. |
 | 15:00 | Announce that it's ready, so that everybody immediately leaves the room. |
+| 15:00 | It is still 15:00. It has been 15:00 for some time. |
 | 15:05 | Yorkshires out. Carve. Accept advice on carving from people who are not carving. |
 | 15:20 | Serve. Discover the forgotten dish still in the oven. It is always the stuffing. |
+| 1987 | The story continues. |
 | 16:30 | Serve dessert. It is excellent. |
 | 16:45 | Lie down. |
+| 16:46 | Wake up. It is 19:20. |
+| 19:20 | Somebody asks what is for tea. |
+| 09:30 | Take the turkey out of the fridge. |
 
 Oh, and at some point:
 
