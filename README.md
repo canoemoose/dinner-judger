@@ -17,16 +17,17 @@ This was a data quality problem. We have solved it, and nobody is speaking to ea
 ## Features
 
 - 🍮 **Two rounds**, Main and Dessert, each with its own winner, wooden spoon and grudges
-- 🥁 **Reveal winner**, for a drumroll the parsnips did not earn
+- 🥁 **Reveal winner**, for a drumroll the parsnips did not earn, and a cracker joke nobody asked for
 - 🙅 **Didn't have it**, so the nut roast is judged only by those brave enough to try it
 - 🥔 **A calm, tasteful scorecard**, to lull you into a false sense of security
 - 🚨 **A leaderboard**, which is neither of those things
 - 🔥 The leading dish is on fire
-- 🥄 The losing dish gets a wooden spoon and some flies
+- 🥄 The losing dish gets a wooden spoon, a fly and a lump of coal
 - 🌀 Dishes barrel-roll up the table and stagger back down it
 - 📰 Breaking news. All of it is about parsnips
-- 😈 A **Judges' League of Shame**, naming your harshest critic in front of their own family
-- 🚜 A tractor
+- 😈 A **Judges' League of Shame**, putting your harshest critic on the naughty list in front of their own family
+- 🎶 Jingle Bells, played by what sounds like a smoke alarm
+- 🚜 A tractor. It is towing Santa. The reindeer are in talks
 - 🛑 A button marked **Make it stop**
 
 ## Frequently disputed questions

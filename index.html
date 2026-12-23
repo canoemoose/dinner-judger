@@ -195,7 +195,7 @@ button { cursor: pointer; }
 }
 .skip:hover:not(:disabled) { color: var(--ink); text-decoration: underline; }
 .skip:disabled { cursor: not-allowed; opacity: 0.55; }
-.skip[aria-pressed="true"] { margin-left: 0; background: var(--ink); color: var(--paper); }
+.skip[aria-pressed="true"], .skip[aria-pressed="true"]:hover:not(:disabled) { margin-left: 0; background: var(--ink); color: var(--paper); }
 .dish { row-gap: 0; }
 .dish .no { grid-row: 1; } .dish .dn { grid-row: 1; }
 .boxes { grid-column: 3; grid-row: 1 / span 2; }
@@ -271,7 +271,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 }
 .burst-a { left: -8px; top: 4px; }
 .burst-b { right: -8px; top: 10px; background: var(--lb-pink); color: #fff; animation-direction: reverse, alternate; }
-.burst span { animation: blink 1s steps(2, jump-none) infinite; }
+.burst span { font-size: 0.82em; animation: blink 1s steps(2, jump-none) infinite; }
 @media (max-width: 620px) { .burst { width: 64px; height: 64px; font-size: 14px; } .burst-a { top: -4px; } .burst-b { top: -4px; } }
 
 .rehearsal {
@@ -416,6 +416,16 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .construction span { position: relative; z-index: 1; background: var(--lb-yellow); padding: 3px 10px; border: 2px solid #000; display: inline-block; }
 .construction .digger { position: absolute; z-index: 1; left: 0; bottom: 2px; font-size: 30px; background: none; border: 0; padding: 0; animation: drive 9s linear infinite; }
 
+/* fairy lights: two strings that take turns, like the ones with the missing bulb */
+.lb-main { position: relative; }
+.lb-main::before, .lb-main::after {
+  content: ""; position: absolute; z-index: 1; top: 4px; left: calc(50% - 50vw); width: 100vw; height: 16px; pointer-events: none;
+  background: radial-gradient(circle, var(--a) 0 5px, transparent 6px) 0 0 / 96px 16px, radial-gradient(circle, var(--b) 0 5px, transparent 6px) 48px 0 / 96px 16px;
+  animation: twinkle 1.4s steps(1) infinite;
+}
+.lb-main::before { --a: #ff2b2b; --b: #39ff14; }
+.lb-main::after { --a: #ffd500; --b: #29b6ff; translate: 24px 0; animation-delay: -0.7s; }
+@keyframes twinkle { 50% { opacity: 0.25; } }
 .lb-rounds { order: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
 .lb .rounds { margin: 0; padding: 0; gap: 0; background: none; }
 .lb .rounds button { flex: none; min-height: 0; padding: 7px 14px; font-weight: 400; color: #000; background: #c0c0c0; border: 3px outset #fff; border-radius: 0; }
@@ -434,6 +444,8 @@ body[data-view="leaderboard"] { background: #1a0033; }
 #rv-close { font-size: 16px; padding: 8px 22px; border-width: 3px; }
 @keyframes champ { 0% { transform: scale(0) rotate(-720deg); } 70% { transform: scale(1.08) rotate(3deg); } 100% { transform: none; } }
 #rv-sub { min-height: 1.5em; color: #fff; font-size: clamp(16px, 2.4vw, 26px); }
+#rv-joke { margin: 0 0 18px; color: var(--lb-yellow); font-size: clamp(15px, 2vw, 22px); }
+#rv-joke:not(:empty)::before { content: "Your cracker says: "; color: #fff; }
 .calm #rv-name { animation: none !important; }
 
 /* fixed effect layers */
@@ -475,7 +487,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 @keyframes barrel { 0% { transform: rotateX(0) scale(1); } 45% { transform: rotateX(400deg) scale(1.22) translateX(26px); } 100% { transform: rotateX(720deg) scale(1); } }
 @keyframes plummet { 0% { transform: rotate(0); } 20% { transform: rotate(-9deg) translateX(-18px) scale(0.92); } 40% { transform: rotate(8deg) translateX(18px) scale(0.86); } 60% { transform: rotate(-6deg) translateX(-12px) scale(0.92); } 80% { transform: rotate(4deg) translateX(8px); } 100% { transform: rotate(0); } }
 @keyframes squash { from { transform: scale(1.12, 0.86) skewX(-8deg); } to { transform: scale(0.9, 1.14) skewX(8deg); } }
-@keyframes drive { from { transform: translateX(-60px) scaleX(-1); } to { transform: translateX(100vw) scaleX(-1); } }
+@keyframes drive { from { transform: translateX(-140px) scaleX(-1); } to { transform: translateX(100vw) scaleX(-1); } }
 @keyframes fall { to { transform: translateY(80px) rotate(260deg) scale(0.2); opacity: 0; } }
 @keyframes newspaper {
   0% { transform: scale(0) rotate(-1440deg); opacity: 0; }
@@ -554,7 +566,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 /* Reduced effects: what the page drops by itself when a screen cannot keep up.
    Rank changes, the ticker, the takeover and the leader's flames all stay. */
 .lite .lb-bg, .lite .wordart, .lite .wordart .l, .lite .row, .lite .rank, .lite .jcard, .lite .sign, .lite .scan,
-.lite .burst, .lite .wordart2, .lite .construction::before { animation: none; }
+.lite .burst, .lite .lb-main::before, .lite .lb-main::after, .lite .wordart2, .lite .construction::before { animation: none; }
 .lite .leader .row { animation: pulse 0.55s ease-in-out infinite alternate; }
 .lite #confetti { display: none; }
 
@@ -667,9 +679,9 @@ body[data-view="leaderboard"] { background: #1a0033; }
     <div class="lb-main">
     <div class="lb-side">
     <header class="lb-head">
-      <div class="burst burst-a" aria-hidden="true"><span>LIVE!</span></div>
+      <div class="burst burst-a" aria-hidden="true"><span>HO HO!</span></div>
       <h1 class="wordart" id="lb-title"></h1>
-      <div class="burst burst-b" aria-hidden="true"><span>WOW</span></div>
+      <div class="burst burst-b" aria-hidden="true"><span>OH NO!</span></div>
     </header>
 
     <div class="lb-rounds">
@@ -704,7 +716,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 
     <div class="construction" aria-hidden="true">
       <span>THIS LEADERBOARD IS PERMANENTLY UNDER CONSTRUCTION</span>
-      <span class="digger">🚜</span>
+      <span class="digger">🚜🛷🎅</span>
     </div>
   </div>
 </section>
@@ -728,6 +740,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
   <h2 id="rv-cap" aria-live="polite"></h2>
   <p id="rv-name" aria-live="polite"></p>
   <p id="rv-sub"></p>
+  <p id="rv-joke"></p>
   <button type="button" class="w95" id="rv-close">Close</button>
 </dialog>
 
@@ -1078,6 +1091,42 @@ function reconcile(parent, made, ids, make) {
   });
 }
 
+/* ------------------------------------------------------------------ jokes */
+const turn = {};              // each list is read in order, so nobody sees the same joke twice in a row
+const next = (key, list) => list[(turn[key] = (turn[key] ?? Math.floor(Math.random() * list.length) - 1) + 1) % list.length];
+const WELCOMES = [
+  n => `Welcome, ${n}. You are now legally a food critic.`,
+  n => `${n} has joined the panel. The gravy is nervous.`,
+  n => `Welcome, ${n}. Please judge the food and not the family.`,
+  n => `${n} is seated. Santa has been informed.`,
+];
+const SKIPS = [
+  d => `Noted. ${d} has been told, and is being very brave about it.`,
+  d => `No ${d}? The kitchen has gone very quiet.`,
+  d => `Understood. We will tell ${d} you were allergic.`,
+  d => `${d} saw you walk past. It will remember this.`,
+  d => `Skipping ${d} has been recorded on the naughty list, in pen.`,
+];
+const FINISHED = [
+  r => `${r} fully judged. You may now loosen your belt.`,
+  r => `That\u2019s all of ${r}. Please return your opinions to the upright position.`,
+  r => `${r} complete. A tiny paper hat has been awarded in your honour.`,
+];
+const CRACKERS = [
+  'What do you get if you cross a snowman with a vampire? Frostbite.',
+  'What do snowmen eat for breakfast? Snowflakes.',
+  'Why did the turkey join the band? It had the drumsticks.',
+  'What do elves learn at school? The elf-abet.',
+  'Why are Christmas trees so bad at sewing? They keep dropping their needles.',
+  'Who hides in the bakery at Christmas? A mince spy.',
+  'What do you call a blind reindeer? No eye deer.',
+];
+const FILLER = [
+  'SANTA HAS SEEN YOUR SCORES AND IS ADJUSTING THE LIST', 'DAYS SINCE LAST PARSNIP INCIDENT: 0', 'THREE WISE MEN ARRIVE WITH GOLD, FRANKINCENSE AND NO GRAVY',
+  'SPROUT EMISSIONS EXPECTED TO PEAK AT 7PM', 'RUDOLPH DENIES EATING THE CARROTS', 'A PIG HAS ESCAPED ITS BLANKET. DO NOT APPROACH',
+  'UNCLE ASLEEP. REPEAT, UNCLE ASLEEP', 'ELVES THREATEN STRIKE OVER BREAD SAUCE', 'PARTRIDGE STILL IN PEAR TREE. NEGOTIATIONS CONTINUE',
+];
+
 /* ------------------------------------------------------------ scorecard */
 const judgeEls = new Map(), dishEls = new Map(), fieldEls = { judge: new Map(), dish: new Map() };
 const SKIP_TEXT = 'Didn\u2019t have it';
@@ -1085,16 +1134,16 @@ const SKIP_TEXT = 'Didn\u2019t have it';
 function nameProblem(name, exceptId) {
   if (!name) return 'Type a name first.';
   const clash = model.judges.find(j => j.id !== exceptId && same(j.name) === same(name));
-  return clash ? `There\u2019s already a ${clash.name} at the table. Try a different name.` : '';
+  return clash ? `There\u2019s already a ${clash.name} at the table, and one is plenty. Try a different name.` : '';
 }
 function addJudge(form) {
   const inp = form.querySelector('input'), err = form.querySelector('.err'), name = inp.value.trim();
-  const problem = model.judges.length >= MAX_JUDGES ? `The table is full at ${MAX_JUDGES} judges. Remove one to make room.` : nameProblem(name);
+  const problem = model.judges.length >= MAX_JUDGES ? `The table is full at ${MAX_JUDGES} judges, and somebody is already on the piano stool. Remove one to make room.` : nameProblem(name);
   err.textContent = problem;
   if (problem) { inp.focus(); return; }
   const id = newId();
   inp.value = ''; inp.blur();
-  beJudge(id); put(['judge/' + id, name]);
+  beJudge(id); put(['judge/' + id, name]); toast(next('welcome', WELCOMES)(name));
 }
 function beJudge(id) { state.judge = id; store.set(ME_KEY, id); $('switch').open = false; paintScorecard(); }
 
@@ -1103,12 +1152,12 @@ const dishHasScores = id => model.judges.some(j => scoreOf(id, j.id) !== null);
 function removeThing(kind, id) {
   const name = (kind === 'judge' ? model.judges : model.dishes.flat()).find(x => x.id === id)?.name;
   const go = () => put([`${kind}/${id}`, null]);
-  if (kind === 'judge' ? judgeHasScores(id) : dishHasScores(id)) ask(`Remove ${name}?`, kind === 'judge' ? 'All their scores go too, in both rounds, for everyone.' : 'Every score it has goes too, for everyone.', 'Remove', go);
+  if (kind === 'judge' ? judgeHasScores(id) : dishHasScores(id)) ask(`Remove ${name}?`, kind === 'judge' ? 'All their scores go too, in both rounds, for everyone. They will still expect feeding.' : 'Every score it has goes too, for everyone. We will say it was the dog.', 'Remove', go);
   else go();
 }
 function askAdvance() {
   const to = 1 - stage(), name = nameR(to);
-  ask(to ? `Start ${name}?` : `Go back to ${name}?`, `Every phone and the big screen will switch to ${name}. ${to ? `Anyone can still go back and finish ${nameR(0)}.` : `Scoring ${nameR(1)} pauses until you start it again. No scores are lost.`}`,
+  ask(to ? `Release the ${name}?` : `Go back to ${name}?`, `Every phone and the big screen will switch to ${name}. ${to ? `It goes in a separate stomach, so there is always room. Anyone can still go back and finish ${nameR(0)}.` : `Scoring ${nameR(1)} pauses until you start it again. No scores are lost, only dignity.`}`,
     to ? `Start ${name}` : `Back to ${name}`, () => { state.round = to; put(['meta/stage', to]); });
 }
 function setRound(r) { state.round = r; paintScorecard(); if (lbActive) paintLeaderboard(true); }
@@ -1123,7 +1172,10 @@ function buildScorecard() {
     const b = e.target.closest('.box, .skip'); if (!b || b.disabled || !me()) return;
     const c = b.closest('.dish').dataset.c, v = +b.dataset.v;
     if (!allowed(+c[0], v)) { refuse(b, c, v); return; }
-    put([`score/${c}_${state.judge}`, scoreOf(c, state.judge) === v ? null : v]);
+    const was = scoreOf(c, state.judge), dishes = model.dishes[+c[0]];
+    put([`score/${c}_${state.judge}`, was === v ? null : v]);
+    if (was === null && dishes.every(d => scoreOf(d.id, state.judge) !== null)) toast(next('done', FINISHED)(nameR(+c[0])));
+    else if (v === SKIPPED && was !== v) toast(next('skip', SKIPS)(dishes.find(d => d.id === c).name));
   });
   for (const nav of document.querySelectorAll('.rounds')) nav.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) setRound(+b.dataset.r); });
 
@@ -1139,7 +1191,7 @@ function buildScorecard() {
   $('add-dish').addEventListener('submit', e => {
     e.preventDefault();
     const inp = $('add-dish-name'), name = inp.value.trim(); if (!name) { inp.focus(); return; }
-    if (model.dishes[state.round].length >= MAX_DISHES) { toast(`${nameR(state.round)} is full at ${MAX_DISHES} dishes. Remove one to make room.`); return; }
+    if (model.dishes[state.round].length >= MAX_DISHES) { toast(`${nameR(state.round)} is full at ${MAX_DISHES} dishes, and so is the oven. Remove one to make room.`); return; }
     inp.value = ''; put([`dish/${state.round}_${newId()}`, name]); inp.focus();
   });
   const setEditing = on => {
@@ -1153,7 +1205,7 @@ function buildScorecard() {
   $('ask-ok').addEventListener('click', () => { $('ask').close(); onConfirm(); });
   $('clear-open').addEventListener('click', () => {
     const r = state.round;
-    ask(`Clear every ${nameR(r)} score?`, 'This wipes the scores for this round, for everyone. Names, dishes and the other round stay as they are.', 'Clear scores', () => {
+    ask(`Clear every ${nameR(r)} score?`, 'This wipes the scores for this round, for everyone. Names, dishes and the other round stay as they are. The grudges are kept separately.', 'Clear scores', () => {
       put(...[...entries].filter(([k, e]) => k.startsWith(`score/${r}_`) && e.v !== null).map(([k]) => [k, null]));
     });
   });
@@ -1233,7 +1285,7 @@ function paintScorecard() {
   });
 
   $('hint').hidden = !!mine && open;
-  $('hint-text').textContent = !open ? `${nameR(r)} hasn\u2019t started yet. You can set up the menu now, and score it once it\u2019s served.` : 'Add your name to start scoring.';
+  $('hint-text').textContent = !open ? `${nameR(r)} hasn\u2019t started yet. Step away from the trifle. You can set up the menu now, and score it once it\u2019s served.` : 'Add your name to start scoring.';
   $('hint-start').hidden = open; $('hint-start').textContent = `Start ${nameR(r)}`;
 
   $('progress-wrap').hidden = !mine;
@@ -1289,8 +1341,8 @@ function makeRow() {
   const tiles = el('div', 'tiles'), total = el('div', 'total'), num = el('span', 'num', '0'), den = el('span', 'den');
   total.append(num, den);
   row.append(rank, main, tiles, total,
-    el('span', 'flame l', '🔥'), el('span', 'flame m', '🔥'), el('span', 'flame r', '🔥'),
-    el('span', 'pointer', '👉'), el('span', 'fly', '🪰'), el('span', 'fly b', '🪰'));
+    el('span', 'flame l', '🔥'), el('span', 'flame m', '🎅'), el('span', 'flame r', '🔥'),
+    el('span', 'pointer', '👉'), el('span', 'fly', '🪰'), el('span', 'fly b', '🪨'));
   move.append(row); node.append(move);
   return { node, move, rank, name, fill, text, tiles, ts: new Map(), total, num, den };
 }
@@ -1352,7 +1404,7 @@ function paintLeaderboard(quiet) {
     e.name.textContent = x.name;
     e.rank.textContent = !x.rated ? '⏳' : spoon === x ? '🥄' : x.rank < 3 ? MEDALS[x.rank] : String(x.rank + 1);
     e.fill.style.width = (x.avg / R.max * 100) + '%';
-    e.text.textContent = !x.n ? 'Awaiting scores' : !x.rated ? `${x.n} of ${NEED} scores needed` : scoresText(x.n);
+    e.text.textContent = !x.n ? 'Still in the oven' : !x.rated ? `${x.n} of ${NEED} scores needed` : scoresText(x.n);
     e.den.textContent = '/' + R.max;
     reconcile(e.tiles, e.ts, judgeIds, () => ({ node: el('span', 'tile') }));
     for (const j of judges) {
@@ -1364,6 +1416,7 @@ function paintLeaderboard(quiet) {
         if (loud) {
           bump(t, 'flip');
           if (v === R.max) headline(`${j.name} gives ${x.name} a PERFECT ${v}`);
+          else if (v === SKIPPED) headline(`${j.name} \u201cdidn\u2019t have\u201d ${x.name}. The ${x.name} community is devastated`);
           else if (v === R.min) headline(r ? `${j.name} gives ${x.name} a ${v}, the lowest score allowed by law` : `${j.name} savages ${x.name} with a ${v}`);
         }
       }
@@ -1386,7 +1439,7 @@ function paintLeaderboard(quiet) {
     return { ...j, n: marks.length, avg: marks.length ? marks.reduce((a, b) => a + b, 0) / marks.length : null };
   });
   const marked = js.filter(x => x.n), hi = Math.max(...marked.map(x => x.avg)), lo = Math.min(...marked.map(x => x.avg)), split = marked.length >= 2 && hi !== lo;
-  $('league').style.setProperty('--cols', judges.length <= 5 ? Math.max(1, judges.length) : judges.length <= 12 ? Math.ceil(judges.length / 2) : 6);
+  $('league').style.setProperty('--cols', judges.length <= 5 ? Math.max(4, judges.length) : judges.length <= 12 ? Math.ceil(judges.length / 2) : 6);
   $('league').classList.toggle('many', judges.length > 5);
   $('league').classList.toggle('packed', judges.length > 12);
   $('league-empty').hidden = judges.length > 0;
@@ -1396,7 +1449,7 @@ function paintLeaderboard(quiet) {
     e.node.style.setProperty('--c', i);
     e.jname.textContent = x.name;
     e.javg.textContent = x.avg === null ? '?' : x.avg.toFixed(2);
-    e.jsub.textContent = soft ? 'Soft touch' : harsh ? (judges.length > 5 ? 'Harshest' : 'Harshest critic') : x.n ? scoresText(x.n) : 'no scores yet';
+    e.jsub.textContent = soft ? 'Nice list' : harsh ? 'Naughty list' : x.n ? scoresText(x.n) : 'no scores yet';
     e.node.classList.toggle('generous', soft); e.node.classList.toggle('harsh', harsh);
     e.badge.textContent = soft ? '😇' : harsh ? '😈' : '';
   });
@@ -1408,13 +1461,14 @@ function paintLeaderboard(quiet) {
       headline(`${leader.name} TAKES THE LEAD`);
       takeover('NEW LEADER!', leader.name); sfx.fanfare();
     } else if (spoonId !== null && spoonId !== prev.spoon) {
-      headline(`${spoon.name} slumps to the wooden spoon`); sfx.trombone();
+      headline(`${spoon.name} slumps to the wooden spoon and gets a lump of coal`); sfx.trombone();
     } else if (anyChange) sfx.boing();
     if (anyChange) burst(18);
   }
   setDvd(leader ? `${leader.name} IS WINNING` : count ? 'TOO EARLY TO CALL' : 'NO SCORES YET');
 
   const items = ['WELCOME TO THE ONLY LEADERBOARD THAT MATTERS', ...news.map(n => 'BREAKING: ' + n)];
+  for (let i = 0; i < 3; i++) items.push(FILLER[(answers + i * 3) % FILLER.length]);
   if (leader) items.push(`IN FRONT: ${leader.name} ON ${leader.avg.toFixed(2)}`);
   if (spoon) items.push(`PROPPING UP THE TABLE: ${spoon.name}`);
   items.push(`${nameR(r)} AVERAGE ${mean.toFixed(2)} OUT OF ${R.max}`, `${answers} OF ${possible} SCORES IN`);
@@ -1460,28 +1514,37 @@ function setRehearsal(on) {
 /* the big finish: shown on every device that has the leaderboard open */
 let revealTimer = 0;
 function reveal(r) {
-  if (!lbActive) { toast(`The ${nameR(r)} winner is being announced. Look at the big screen!`); return; }
+  if (!lbActive) { toast(`Stop chewing. The ${nameR(r)} winner is being announced on the big screen!`); return; }
   if (state.round !== r) setRound(r);
-  const { order, leader, spoon } = standings(r), dlg = $('reveal');
-  if (!leader) { toast(`No winner yet. A dish needs at least ${NEED} scores to win.`); return; }
-  const champs = order.filter(x => x.rated && x.avg === leader.avg && x.n === leader.n);
-  const show = () => {
+  const dlg = $('reveal');
+  if (!standings(r).leader) { toast(`No winner yet. A dish needs at least ${NEED} scores to win. One person and a dog is not a jury.`); return; }
+  const show = () => {      // counted after the drumroll, so a last-second score still matters
+    const { order, leader, spoon } = standings(r);
+    if (!leader) { dlg.close(); return; }
+    const champs = order.filter(x => x.rated && x.avg === leader.avg && x.n === leader.n);
     dlg.classList.add('done');
     $('rv-cap').textContent = champs.length > 1 ? `${nameR(r)}: IT\u2019S A TIE!` : `${nameR(r)} CHAMPION`;
     $('rv-name').textContent = champs.map(x => x.name).join(' & ');
-    $('rv-sub').textContent = `${leader.avg.toFixed(2)} out of ${ROUNDS[r].max}, from ${scoresText(leader.n)}.` + (spoon && !champs.includes(spoon) ? ` The wooden spoon goes to ${spoon.name}.` : '');
+    $('rv-sub').textContent = `${leader.avg.toFixed(2)} out of ${ROUNDS[r].max}, from ${scoresText(leader.n)}.` + (spoon && !champs.includes(spoon) ? ` The wooden spoon and a lump of coal go to ${spoon.name}.` : '');
+    $('rv-joke').textContent = next('cracker', CRACKERS);
     burst(70); sfx.fanfare();
   };
   clearTimeout(revealTimer);
   dlg.classList.remove('done');
-  $('rv-cap').textContent = 'AND THE WINNER IS\u2026'; $('rv-name').textContent = '🥁'; $('rv-sub').textContent = '';
+  $('rv-sub').textContent = $('rv-joke').textContent = '';
+  const steps = [['MAKING A LIST\u2026', '📜'], ['CHECKING IT TWICE\u2026', '🎅'], ['BRIBING THE REINDEER\u2026', '🦌'], ['AND THE WINNER IS\u2026', '🥁']];
+  const step = i => {
+    if (i === steps.length) { show(); return; }
+    [$('rv-cap').textContent, $('rv-name').textContent] = steps[i];
+    revealTimer = setTimeout(step, 1200, i + 1);
+  };
   if (!dlg.open) dlg.showModal();
-  if (state.calm) show(); else { sfx.drumroll(); revealTimer = setTimeout(show, 3200); }
+  if (state.calm) show(); else { sfx.drumroll(); step(0); }
 }
 
 /* ------------------------------------------------------------- effects */
 const cv = $('confetti'), ctx = cv.getContext('2d');
-const parts = [], FOOD = ['🍗', '🥔', '🥕', '🥦', '🍷', '🎉', '⭐', '🥄', '🍽️', '🧈', '🥓'];
+const parts = [], FOOD = ['🍗', '🥔', '🥕', '🥦', '🥓', '🥄', '🎅', '🎄', '⛄', '🎁', '❄️', '❄️', '❄️', '🦌'];
 // Each emoji is drawn once to a small sprite. Drawing text at a fresh size every frame is slow
 // and fills the browser's font cache.
 const SPRITE = 48, sprites = FOOD.map(ch => {
@@ -1568,7 +1631,7 @@ function takeover(cap, name) {
 }
 $('takeover').addEventListener('animationend', e => { if (e.target.id === 'takeover') e.target.classList.remove('go'); });
 
-let lastSpark = 0; const SPARKS = ['✨', '💖', '⭐', '🌈', '💥'];
+let lastSpark = 0; const SPARKS = ['✨', '❄️', '⭐', '🎄', '💥'];
 $('view-leaderboard').addEventListener('pointermove', e => {
   if (state.calm || e.timeStamp - lastSpark < 45) return; lastSpark = e.timeStamp;
   const s = el('span', 'spark', SPARKS[Math.floor(Math.random() * SPARKS.length)]);
@@ -1588,8 +1651,11 @@ function tone(f, at, dur, type, gain, slideTo) {
   } catch { /* no audio, no problem */ }
 }
 const sfx = {
-  fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.2, 'square', 0.07)); },
-  drumroll() { for (let i = 0; i < 60; i++) tone(90 + Math.random() * 40, i * 0.05, 0.06, 'triangle', 0.04 + i * 0.002); },
+  fanfare() {   // Jingle Bells: [note, beats]
+    let at = 0;
+    for (const [f, beats] of [[659, 1], [659, 1], [659, 2], [659, 1], [659, 1], [659, 2], [659, 1], [784, 1], [523, 1.5], [587, 0.5], [659, 3]]) { tone(f, at, beats * 0.15, 'square', 0.07); at += beats * 0.17; }
+  },
+  drumroll() { for (let i = 0; i < 94; i++) tone(90 + Math.random() * 40, i * 0.05, 0.06, 'triangle', 0.04 + i * 0.0012); },
   boing() { tone(170, 0, 0.38, 'sine', 0.13, 760); },
   trombone() { [311, 293, 277].forEach((f, i) => tone(f, i * 0.34, 0.3, 'sawtooth', 0.06, f * 0.96)); tone(262, 1.02, 0.9, 'sawtooth', 0.06, 150); },
 };
@@ -1640,7 +1706,7 @@ function changed() {
   if (!started) return;      // start() paints everything once the page is built
   paintScorecard();
   if (lbActive && (moved || !state.rehearsal)) paintLeaderboard(false);
-  if (moved) { if (lbActive) takeover('NOW SERVING', nameR(served)); else toast(`Now serving: ${nameR(served)}`); }
+  if (moved) { if (lbActive) takeover(served ? 'LOOSEN YOUR BELTS!' : 'WAIT, THERE\u2019S MORE!', nameR(served)); else toast(served ? `Now serving: ${nameR(served)}. Loosen your belts.` : `Back to ${nameR(served)}. Somebody found more potatoes.`); }
 }
 
 const bigScreen = window.matchMedia('(min-aspect-ratio: 4/3) and (min-width: 900px) and (min-height: 480px)');
