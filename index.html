@@ -390,7 +390,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
   color: #000; background: var(--dvd, var(--lb-lime)); border: 4px solid #000; border-radius: 50%; opacity: 0.92;
 }
 .spark { position: absolute; font-size: 20px; animation: fall 0.9s ease-in forwards; }
-#takeover { will-change: transform; position: absolute; inset: 0; display: grid; place-items: center; text-align: center; visibility: hidden; padding: 16px; }
+#takeover { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; visibility: hidden; padding: 16px; }
 #takeover.go { visibility: visible; animation: newspaper 3s cubic-bezier(.2, .8, .3, 1) forwards; }
 #takeover .to-box { background: #f00; border: 10px ridge gold; padding: 18px 28px; max-width: 100%; }
 #takeover .to-cap { font-family: var(--lb-loud); font-size: clamp(34px, 9vw, 100px); color: var(--lb-yellow); text-shadow: 4px 4px 0 #000; line-height: 1; }
@@ -400,7 +400,6 @@ body[data-view="leaderboard"] { background: #1a0033; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes bgspin { from { transform: scale(3) rotate(0); } to { transform: scale(3) rotate(360deg); } }
 @keyframes spinY { to { transform: rotateY(360deg); } }
-@keyframes hue { to { filter: hue-rotate(360deg); } }
 @keyframes ticker { to { transform: translateX(-50%); } }
 @keyframes swing { from { transform: rotateY(-22deg) rotateX(8deg); } to { transform: rotateY(22deg) rotateX(-8deg); } }
 @keyframes wave { 50% { transform: translateY(-22%) rotate(-9deg) scale(1.12); } }
@@ -1153,7 +1152,7 @@ function paintLeaderboard(quiet) {
   const scored = order.filter(r => r.n > 0);
   const leader = scored[0] || null;
   const spoon = scored.length >= 2 ? scored[scored.length - 1] : null;
-  const loud = !quiet && prev && !state.calm;
+  const loud = !quiet && prev && !state.calm && !document.hidden;
   let grand = 0, count = 0, anyChange = false;
 
   for (const r of rows) {
@@ -1260,7 +1259,7 @@ function setRehearsal(on) {
     fake = Array.from({ length: J }, () => Array.from({ length: C }, (_, c) => (Math.random() < 0.7 ? r(c) : 0)));
     fakeTimer = setInterval(() => {
       for (let k = 0; k < 2; k++) { const c = Math.floor(Math.random() * C); fake[Math.floor(Math.random() * J)][c] = r(c); }
-      if (lbActive) paintLeaderboard(false);
+      if (lbActive && !document.hidden) paintLeaderboard(false);
     }, 1500);
   }
   paintLeaderboard(true);
@@ -1300,7 +1299,7 @@ function fxFrame(t) {
   if (watch.on && !state.lite) {
     if (!watch.t0 || t - watch.last > 1000) { watch.t0 = t; watch.n = 0; }      // first frame, or back from a hidden tab
     else if (t - watch.t0 >= 4000) {
-      watch.slow = watch.n / ((t - watch.t0) / 1000) < 20 ? watch.slow + 1 : 0;
+      watch.slow = watch.n / ((t - watch.t0) / 1000) < 30 ? watch.slow + 1 : 0;
       watch.t0 = t; watch.n = 0;
       if (watch.slow >= 2) setLite(true, 'auto');
     }
@@ -1360,7 +1359,7 @@ $('view-leaderboard').addEventListener('pointermove', e => {
   if (state.calm || e.timeStamp - lastSpark < 45) return; lastSpark = e.timeStamp;
   const s = el('span', 'spark', SPARKS[Math.floor(Math.random() * SPARKS.length)]);
   s.style.left = (e.clientX - 10) + 'px'; s.style.top = (e.clientY - 10) + 'px';
-  s.addEventListener('animationend', () => s.remove()); $('fx').append(s);
+  setTimeout(() => s.remove(), 900); $('fx').append(s);
 });
 
 /* sound: only ever switched on by a click */
