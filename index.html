@@ -230,6 +230,64 @@ dialog .edit-actions { justify-content: flex-end; }
 #invite .edit-actions { justify-content: space-between; align-items: center; }
 #invite .edit-actions span { display: flex; gap: 8px; }
 
+/* ---------- the silly scorecard ----------
+   Everything here hangs off body.silly, so taking the class away gives back the calm one.
+   Score buttons never move on their own: people are aiming at them with gravy on their thumbs. */
+.silly-only { display: none; }
+body.silly .silly-only { display: block; }
+body.silly[data-view="score"] {
+  color-scheme: light;
+  --paper: #fffbe0; --card: #ffffff; --ink: #1a0033; --muted: #4a2a66; --rule: #1a0033; --beet: #c8003c; --beet-ink: #ffffff; --mustard: #7a00d6;
+  --font-display: var(--lb-font); --font-body: var(--lb-font);
+  background: #b6f8c8 repeating-linear-gradient(45deg, #a9f5bd 0 26px, #c4fbd2 26px 52px);
+}
+.silly[data-view="score"]::before {   /* snow: one tiled layer, slid down by exactly one tile */
+  content: ""; position: fixed; inset: -240px 0 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle at 20% 30%, #fff 0 5px, transparent 6px), radial-gradient(circle at 70% 60%, #fff 0 7px, transparent 8px), radial-gradient(circle at 45% 90%, #fff 0 4px, transparent 5px);
+  background-size: 180px 240px; animation: snow 9s linear infinite;
+}
+@keyframes snow { to { transform: translateY(240px); } }
+.silly .score-view { position: relative; z-index: 1; }
+.silly[data-view="score"] .app-head { border-bottom: 0; }
+.silly[data-view="score"] .app-head::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; border-bottom: 2px solid #1a0033;
+  background: repeating-linear-gradient(-45deg, #e4002b 0 12px, #fff 12px 24px);
+}
+.silly .side h1 {
+  font-family: "Bungee Shade", var(--lb-loud); font-weight: 400; letter-spacing: 0; line-height: 1.05; color: #c8003c; padding-top: 8px;
+  animation: tipsy 2.4s ease-in-out infinite alternate; transform-origin: 0 100%;
+}
+@keyframes tipsy { from { transform: rotate(-2deg); } to { transform: rotate(1.5deg) scale(1.02); } }
+.silly .lede { font-weight: 700; }
+.silly .mine-name { font-size: 32px; transform: rotate(-2deg); transform-origin: 0 50%; text-shadow: 2px 2px 0 var(--lb-yellow); }
+.job { margin: 4px 0 0; font-size: 15px; }
+.mood { margin: 8px 0 0; font-size: 15px; }
+.silly .progress-track { height: 18px; margin: 14px 12px 0 40px; border: 2px solid #1a0033; background: #fff; overflow: visible; }
+.silly .progress-fill { position: relative; background: repeating-linear-gradient(-45deg, #e4002b 0 8px, #fff 8px 16px); }
+.silly .progress-fill::after { content: "🦌🛷"; position: absolute; right: -10px; top: 50%; font-size: 24px; line-height: 1; white-space: nowrap; transform: translateY(-62%) scaleX(-1); }
+.silly .rounds { background: #1a0033; } .silly .rounds button { color: #fff; } .silly .rounds button[aria-pressed="true"] { background: var(--lb-yellow); color: #000; }
+.silly .main-col > .card:not(.edit) { background: none; border: 0; }
+.silly .dishes { padding: 0; display: grid; gap: 16px; }
+.silly .dish { padding: 12px; border: 3px solid #1a0033; border-radius: 10px 26px 10px 26px; background: var(--bg); box-shadow: 5px 5px 0 #e4002b; }
+.silly .dish:last-child { border-bottom: 3px solid #1a0033; }
+.silly .dish:nth-child(4n+1) { --bg: #fff27a; } .silly .dish:nth-child(4n+2) { --bg: #a8f6ff; } .silly .dish:nth-child(4n+3) { --bg: #ffc9ee; } .silly .dish:nth-child(4n) { --bg: #ffd9a0; }
+.silly .dish .dn { justify-self: start; font-weight: 700; font-size: 18px; line-height: 1.2; background: #fff; border: 2px solid #1a0033; padding: 2px 8px; transform: rotate(-1.5deg); }
+.silly .dish:nth-child(even) .dn { transform: rotate(1.5deg); }
+.silly .dish .no { color: inherit; }
+.silly .skip { color: #1a0033; }
+.silly .skip[aria-pressed="true"], .silly .skip[aria-pressed="true"]:hover:not(:disabled) { color: #fff; }
+/* score buttons are baubles */
+.silly .box { justify-self: center; width: 100%; max-width: 46px; height: 44px; border: 2px solid #1a0033; border-radius: 50%; background: #fff; color: #1a0033; font-weight: 700; }
+.silly .box.below { background: #ff9db0; }
+.silly .box[aria-pressed="true"] { background: #c8003c; color: #fff; transform: scale(1.15) rotate(-8deg); box-shadow: 0 0 0 3px #ffd500; }
+.silly .box.nope { background: #000; color: #fff; }
+.silly .hint { border: 3px dashed #c8003c; border-radius: 12px; }
+.silly .toast { border: 4px ridge gold; background: #c8003c; color: #fff; }
+.react { position: fixed; z-index: 70; pointer-events: none; white-space: nowrap; }
+.react.words { padding: 4px 12px; font-family: var(--lb-loud); font-size: 26px; color: #000; background: var(--lb-yellow); border: 3px solid #000; }
+.react.bit { font-size: 24px; }
+.calm.silly::before, .calm.silly .side h1 { animation: none; }
+
 /* =====================================================================
    THE LEADERBOARD. Everything below is bad on purpose.
    ===================================================================== */
@@ -604,7 +662,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
         </div>
         <p class="err" id="join-err" role="alert"></p>
       </form>
-      <div id="mine"><p class="label">Judging as</p><p class="mine-name" id="mine-name"></p></div>
+      <div id="mine"><p class="label">Judging as</p><p class="mine-name" id="mine-name"></p><p class="job silly-only" id="job"></p></div>
       <details class="switch" id="switch">
         <summary id="switch-label"></summary>
         <div class="judges" id="judges" role="group" aria-labelledby="switch-label"></div>
@@ -622,12 +680,14 @@ body[data-view="leaderboard"] { background: #1a0033; }
       <p class="label">Your card</p>
       <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
       <div class="progress-line"><span id="progress-text"></span><span id="my-avg"></span></div>
+      <p class="mood silly-only" id="mood"></p>
     </div>
     <div class="late">
       <p class="label">The scale</p>
       <dl class="scale" id="scale"></dl>
     </div>
     <button type="button" class="ghost late" id="edit-toggle" aria-expanded="false" aria-controls="edit">Edit dishes and judges</button>
+    <button type="button" class="ghost late" id="silly-toggle"></button>
   </div>
 
   <div class="main-col">
@@ -1127,6 +1187,32 @@ const FILLER = [
   'UNCLE ASLEEP. REPEAT, UNCLE ASLEEP', 'ELVES THREATEN STRIKE OVER BREAD SAUCE', 'PARTRIDGE STILL IN PEAR TREE. NEGOTIATIONS CONTINUE',
 ];
 
+/* ------------------------------------------------- the silly scorecard */
+// Set this to false to put the calm scorecard back for everyone. Each phone can also choose for itself.
+const SILLY = true;
+const JOBS = ['Keeper of the Gravy', 'Chief Inspector of Sprouts', 'Minister for Potatoes', 'Acting Head of Stuffing', 'Ambassador to the Cheese Board',
+  'Lead Investigator, Missing Pigs in Blankets', 'Regional Manager of Crackers', 'Guardian of the Last Yorkshire', 'Professor of Second Helpings', 'Warden of the Good Chair',
+  'Official Taster (Unpaid)', 'Commander of the Tin Foil', 'Deputy Elf, Quality Control', 'Custodian of the Bread Sauce', 'Senior Napping Consultant', 'Director of Leftovers'];
+const jobOf = id => JOBS[Math.max(0, model.judges.findIndex(j => j.id === id)) % JOBS.length];
+const REACTIONS = [
+  [null, ['BIN IT!', '🤢'], ['ONE FOR THE DOG', '🐕'], ['HMMPH', '😒'], ['IT\u2019S FOOD', '🙂'], ['OOH!', '😋'], ['PHWOAR!', '🤤'], ['MARRY ME!', '💍']],
+  [null, null, null, null, null, ['HOW DARE YOU', '😤'], ['ACCEPTABLE', '🍮'], ['OOH!', '😋'], ['PHWOAR!', '🤤'], ['SECONDS!', '🥄'], ['MARRY ME!', '💍']],
+];
+const MOODS = [[0, '😭 crying into the gravy'], [0.35, '😠 sharpening something'], [0.5, '😐 pretending not to have seen'], [0.65, '🙂 humming carols'], [0.8, '🥹 telling the neighbours'], [0.93, '🤩 insufferable until Easter']];
+
+function react(box, r, v) {
+  if (!document.body.classList.contains('silly') || state.calm) return;
+  const [words, emoji] = REACTIONS[r][v], at = box.getBoundingClientRect(), x = at.left + at.width / 2, y = at.top;
+  const fly = (cls, text, frames, ms) => {
+    const n = el('span', 'react ' + cls, text); n.setAttribute('aria-hidden', 'true'); document.body.append(n);
+    n.style.left = Math.max(8, Math.min(x - n.offsetWidth / 2, innerWidth - n.offsetWidth - 8)) + 'px'; n.style.top = y + 'px';
+    n.animate(frames, { duration: ms, easing: 'ease-out', fill: 'forwards' }).onfinish = () => n.remove();
+  };
+  fly('words', words, [{ transform: 'translateY(0) scale(0.2) rotate(-20deg)' }, { transform: 'translateY(-52px) scale(1.1) rotate(5deg)', offset: 0.25 }, { transform: 'translateY(-56px) rotate(-3deg)', offset: 0.75 }, { transform: 'translateY(-90px) rotate(-3deg)', opacity: 0 }], 1100);
+  for (let i = 0; i < 6; i++) { const a = Math.PI * 2 * i / 6; fly('bit', emoji, [{ transform: 'scale(0.4)' }, { transform: `translate(${Math.cos(a) * 90}px, ${Math.sin(a) * 90}px) rotate(${i % 2 ? 400 : -400}deg)`, opacity: 0 }], 900); }
+}
+function setSilly(on) { document.body.classList.toggle('silly', on); $('silly-toggle').textContent = on ? 'Make it sensible' : 'Make it silly again'; }
+
 /* ------------------------------------------------------------ scorecard */
 const judgeEls = new Map(), dishEls = new Map(), fieldEls = { judge: new Map(), dish: new Map() };
 const SKIP_TEXT = 'Didn\u2019t have it';
@@ -1174,6 +1260,7 @@ function buildScorecard() {
     if (!allowed(+c[0], v)) { refuse(b, c, v); return; }
     const was = scoreOf(c, state.judge), dishes = model.dishes[+c[0]];
     put([`score/${c}_${state.judge}`, was === v ? null : v]);
+    if (v !== SKIPPED && was !== v) react(b, +c[0], v);
     if (was === null && dishes.every(d => scoreOf(d.id, state.judge) !== null)) toast(next('done', FINISHED)(nameR(+c[0])));
     else if (v === SKIPPED && was !== v) toast(next('skip', SKIPS)(dishes.find(d => d.id === c).name));
   });
@@ -1210,6 +1297,9 @@ function buildScorecard() {
     });
   });
   $('hint-start').addEventListener('click', askAdvance);
+  const choice = store.get('mealscore2.silly');
+  setSilly(choice === null ? SILLY : choice === '1');
+  $('silly-toggle').addEventListener('click', () => { const on = !document.body.classList.contains('silly'); store.set('mealscore2.silly', on ? '1' : '0'); setSilly(on); });
 }
 
 let refusals = 0;
@@ -1255,7 +1345,7 @@ function paintScorecard() {
   const r = state.round, R = ROUNDS[r], dishes = model.dishes[r], mine = me(), open = r <= stage();
 
   for (const b of document.querySelectorAll('.rounds [data-r]')) { b.textContent = nameR(+b.dataset.r); b.setAttribute('aria-pressed', String(+b.dataset.r === r)); }
-  $('join-first').hidden = !!mine; $('mine').hidden = !mine; $('mine-name').textContent = mine ? mine.name : '';
+  $('join-first').hidden = !!mine; $('mine').hidden = !mine; $('mine-name').textContent = mine ? mine.name : ''; $('job').textContent = mine ? jobOf(mine.id) : '';
   $('switch').hidden = !model.judges.length;
   $('switch-label').textContent = mine ? 'Switch judge, or share this phone' : 'Already joined? Find your name';
   $('add-another').hidden = !mine;
@@ -1292,6 +1382,7 @@ function paintScorecard() {
   $('progress-fill').style.width = (dishes.length ? done / dishes.length * 100 : 0) + '%';
   $('progress-text').textContent = done === dishes.length ? `All ${done} dishes done` : `${done} of ${dishes.length} dishes done`;
   $('my-avg').textContent = n ? `Your average: ${(sum / n).toFixed(1)}` : '';
+  $('mood').textContent = 'The chef is ' + (n ? MOODS.findLast(([from]) => sum / n / R.max >= from)[1] : '😬 watching you closely');
   $('scale').replaceChildren(...R.scale.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)]));
 
   if (!state.editing) return;
