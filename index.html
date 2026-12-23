@@ -1195,14 +1195,35 @@ const JOBS = ['Keeper of the Gravy', 'Chief Inspector of Sprouts', 'Minister for
   'Official Taster (Unpaid)', 'Commander of the Tin Foil', 'Deputy Elf, Quality Control', 'Custodian of the Bread Sauce', 'Senior Napping Consultant', 'Director of Leftovers'];
 const jobOf = id => JOBS[Math.max(0, model.judges.findIndex(j => j.id === id)) % JOBS.length];
 const REACTIONS = [
-  [null, ['BIN IT!', '🤢'], ['ONE FOR THE DOG', '🐕'], ['HMMPH', '😒'], ['IT\u2019S FOOD', '🙂'], ['OOH!', '😋'], ['PHWOAR!', '🤤'], ['MARRY ME!', '💍']],
-  [null, null, null, null, null, ['HOW DARE YOU', '😤'], ['ACCEPTABLE', '🍮'], ['OOH!', '😋'], ['PHWOAR!', '🤤'], ['SECONDS!', '🥄'], ['MARRY ME!', '💍']],
+  {
+    1: [['BIN IT!', '🤢'], ['CALL THE POLICE', '🚨'], ['ONE FOR THE DOG', '🐕'], ['EVEN THE DOG SAID NO', '🐶'], ['BURY IT AT SEA', '🌊'], ['STRAIGHT TO JAIL', '👮']],
+    2: [['OH DEAR', '😬'], ['HIDE IT IN A NAPKIN', '🧻'], ['WHO DID THIS?', '🔎'], ['MORE GRAVY, QUICK', '🆘'], ['FEED IT TO A PLANT', '🪴'], ['THOUGHTS AND PRAYERS', '🕯️']],
+    3: [['HMMPH', '😒'], ['I\u2019VE HAD WORSE', '🤷'], ['BRAVE ATTEMPT', '🫡'], ['CHEWY', '🦷'], ['SCHOOL DINNERS', '🏫'], ['NEEDS A LIE DOWN', '🛏️']],
+    4: [['IT\u2019S FOOD', '🙂'], ['VERY BEIGE', '🟫'], ['TECHNICALLY EDIBLE', '🍽️'], ['IT EXISTS', '🧍'], ['LOVELY WEATHER', '🌧️'], ['FINE. JUST FINE.', '😐']],
+    5: [['OOH!', '😋'], ['GO ON THEN', '😏'], ['RATHER NICE', '🧐'], ['TINY CHEF\u2019S KISS', '🤌'], ['ELF APPROVED', '🧝'], ['SNEAKY SECONDS', '🥷']],
+    6: [['PHWOAR!', '🤤'], ['HIDE THE LEFTOVERS', '🫣'], ['GET IN MY FACE', '😮'], ['SANTA WANTS SOME', '🎅'], ['UNBUTTON THE TROUSERS', '👖'], ['STOP THE CLOCKS', '⏰']],
+    7: [['MARRY ME!', '💍'], ['I\u2019M CRYING', '😭'], ['KNIGHT THE CHEF', '⚔️'], ['CANCEL NEW YEAR', '🎆'], ['LICK THE PLATE', '👅'], ['FRAME IT', '🖼️']],
+  },
+  {   // nothing below 5: the kitchen refuses those
+    5: [['HOW DARE YOU', '😤'], ['THE CHEF SAW THAT', '👀'], ['COWARD', '🐔'], ['MINIMUM LEGAL PRAISE', '⚖️'], ['SLEEP WITH ONE EYE OPEN', '👁️'], ['COAL FOR YOU', '🪨']],
+    6: [['ACCEPTABLE', '🍮'], ['BIT STINGY', '🤏'], ['TRY ANOTHER BITE', '🥄'], ['THE CUSTARD IS HURT', '🥺'], ['A CAUTIOUS WOBBLE', '🫨'], ['HMM, GO ON', '🤨']],
+    7: [['OOH!', '😋'], ['SECOND STOMACH OPEN', '🐄'], ['NICE WOBBLE', '🍮'], ['POUR THE CREAM', '🥛'], ['VERY SPOONABLE', '🥄'], ['ELVES ARE NODDING', '🧝']],
+    8: [['PHWOAR!', '🤤'], ['JUST A SLIVER MORE', '🍰'], ['DIET STARTS NEVER', '🎉'], ['SUGAR RUSH', '⚡'], ['GUARD YOUR BOWL', '🛡️'], ['HO HO HO YES', '🎅']],
+    9: [['SECONDS!', '🍨'], ['THIRDS!', '🥧'], ['BRING THE WHOLE BOWL', '🥣'], ['I CAN HEAR ANGELS', '👼'], ['SET FIRE TO IT', '🔥'], ['TROUSERS HAVE FAILED', '👖']],
+    10: [['MARRY ME!', '💍'], ['CALL THE KING', '👑'], ['I HAVE ASCENDED', '😇'], ['PUDDING OF THE CENTURY', '🏆'], ['BATHE ME IN IT', '🛁'], ['CHRISTMAS IS SAVED', '🎄']],
+  },
 ];
+let lastWords = '';
+function reactionFor(r, v) {   // random, but never the same one twice running
+  const options = REACTIONS[r][v].filter(([words]) => words !== lastWords), pick = options[Math.floor(Math.random() * options.length)];
+  lastWords = pick[0];
+  return pick;
+}
 const MOODS = [[0, '😭 crying into the gravy'], [0.35, '😠 sharpening something'], [0.5, '😐 pretending not to have seen'], [0.65, '🙂 humming carols'], [0.8, '🥹 telling the neighbours'], [0.93, '🤩 insufferable until Easter']];
 
 function react(box, r, v) {
   if (!document.body.classList.contains('silly') || state.calm) return;
-  const [words, emoji] = REACTIONS[r][v], at = box.getBoundingClientRect(), x = at.left + at.width / 2, y = at.top;
+  const [words, emoji] = reactionFor(r, v), at = box.getBoundingClientRect(), x = at.left + at.width / 2, y = at.top;
   const fly = (cls, text, frames, ms) => {
     const n = el('span', 'react ' + cls, text); n.setAttribute('aria-hidden', 'true'); document.body.append(n);
     n.style.left = Math.max(8, Math.min(x - n.offsetWidth / 2, innerWidth - n.offsetWidth - 8)) + 'px'; n.style.top = y + 'px';
