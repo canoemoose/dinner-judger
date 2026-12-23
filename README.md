@@ -2,8 +2,8 @@
 
 **Enterprise-grade, peer-to-peer, distributed gravy assessment.**
 
-Five judges. Thirteen dishes. Marks out of seven, because ten was too many and five was too kind.
-One leaderboard, which should not be viewed by anyone holding a full plate.
+Up to sixteen judges. Two rounds. Twenty dishes in each. Mains are marked out of seven, because ten was too many and five was too kind.
+Dessert is marked out of ten, because dessert is excellent. One leaderboard, which should not be viewed by anyone holding a full plate.
 
 👉 **[Judge a dinner](https://canoemoose.github.io/dinner-judger/)** 👈
 
@@ -16,6 +16,9 @@ This was a data quality problem. We have solved it, and nobody is speaking to ea
 
 ## Features
 
+- 🍮 **Two rounds**, Main and Dessert, each with its own winner, wooden spoon and grudges
+- 🥁 **Reveal winner**, for a drumroll the parsnips did not earn
+- 🙅 **Didn't have it**, so the nut roast is judged only by those brave enough to try it
 - 🥔 **A calm, tasteful scorecard**, to lull you into a false sense of security
 - 🚨 **A leaderboard**, which is neither of those things
 - 🔥 The leading dish is on fire
@@ -34,8 +37,11 @@ The dessert is excellent. This has been independently verified. Your 4 has been 
 **Is that a bug?**
 It is the only part of the system with a formal specification.
 
-**What if I rename "Dessert" to "Brussels sprouts"?**
-Then the sprouts are excellent. The rule follows the thirteenth row, not the pudding. Use this power wisely.
+**Can I turn that off by renaming the round?**
+No. The rule follows the second round, not the pudding. Rename it "Brussels sprouts" and the sprouts are excellent. Use this power wisely.
+
+**Why isn't my dish on the podium? It has a perfect average.**
+Dishes are ranked by average, and need at least three scores to win or lose. One doting grandparent is not a sample size.
 
 **Can I score as somebody else?**
 Yes. Security is provided by everyone being in the same room and able to throw things.
@@ -100,8 +106,10 @@ Oh, and at some point:
 
 1. Open the page on whatever is showing the leaderboard. **Do this first**: that device becomes the hub, so it should be one that stays awake.
 2. Press **Invite judges**, and share the link or let people scan the code.
-3. Each judge picks a name and starts being unreasonable.
-4. Serve dessert. Observe the scores. Act surprised.
+3. Each judge types their name and starts being unreasonable. Anyone without a phone can be added on somebody else's, under **Switch judge**.
+4. Fix the menu under **Edit dishes and judges**. Dessert can be set up before it starts.
+5. Press **Start Dessert** on the leaderboard to move everybody on. Slow eaters can go back and finish Main.
+6. Serve dessert. Observe the scores. Press **Reveal winner**. Act surprised.
 
 Practise with **Rehearse with fake scores**, which saves nothing and hurts nobody.
 
@@ -124,7 +132,7 @@ There is no database. There is no backend. There is only trust, and WebRTC.
 ### Known limitations
 
 - Some mobile and guest Wi-Fi networks block direct connections. Your scores wait safely on your phone, seething.
-- Anyone with the room link can score, rename dishes, or clear everything. Choose your guests accordingly.
+- Anyone with the room link can score, change the menu, remove judges, or clear a round. Choose your guests accordingly.
 - "Newest wins" believes your phone's clock. Time travellers have an unfair advantage.
 
 ### Knobs
