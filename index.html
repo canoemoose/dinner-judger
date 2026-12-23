@@ -231,62 +231,97 @@ dialog .edit-actions { justify-content: flex-end; }
 #invite .edit-actions span { display: flex; gap: 8px; }
 
 /* ---------- the silly scorecard ----------
-   Everything here hangs off body.silly, so taking the class away gives back the calm one.
-   Score buttons never move on their own: people are aiming at them with gravy on their thumbs. */
+   Everything here hangs off body.silly, so taking the class away gives back the boring one.
+   Two rules keep it usable: score buttons never move until tapped, and nothing above them
+   changes height, because people are aiming with gravy on their thumbs. */
 .silly-only { display: none; }
 body.silly .silly-only { display: block; }
+body.silly[data-view="leaderboard"] > .silly-only { display: none; }
 body.silly[data-view="score"] {
-  color-scheme: light;
-  --paper: #fffbe0; --card: #ffffff; --ink: #1a0033; --muted: #4a2a66; --rule: #1a0033; --beet: #c8003c; --beet-ink: #ffffff; --mustard: #7a00d6;
+  color-scheme: light; overflow-x: clip; background: #2b0057;
+  --paper: #ffffff; --card: #ffffff; --ink: #000000; --muted: #3a3a3a; --rule: #000000; --beet: #d1005d; --beet-ink: #ffffff; --mustard: #7a00d6;
   --font-display: var(--lb-font); --font-body: var(--lb-font);
-  background: #b6f8c8 repeating-linear-gradient(45deg, #a9f5bd 0 26px, #c4fbd2 26px 52px);
 }
-.silly[data-view="score"]::before {   /* snow: one tiled layer, slid down by exactly one tile */
+.silly[data-view="score"]::before {
+  content: ""; position: fixed; top: 50%; left: 50%; width: 48vmax; height: 48vmax; margin: -24vmax 0 0 -24vmax; z-index: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, #ff00c8 0 10deg, #7a00d6 10deg 20deg); transform: scale(3); animation: bgspin 60s linear infinite;
+}
+.silly[data-view="score"]::after {   /* snow: one tiled layer, slid down by exactly one tile */
   content: ""; position: fixed; inset: -240px 0 0; z-index: 0; pointer-events: none;
   background: radial-gradient(circle at 20% 30%, #fff 0 5px, transparent 6px), radial-gradient(circle at 70% 60%, #fff 0 7px, transparent 8px), radial-gradient(circle at 45% 90%, #fff 0 4px, transparent 5px);
-  background-size: 180px 240px; animation: snow 9s linear infinite;
+  background-size: 180px 240px; animation: snow 7s linear infinite;
 }
 @keyframes snow { to { transform: translateY(240px); } }
-.silly .score-view { position: relative; z-index: 1; }
-.silly[data-view="score"] .app-head { border-bottom: 0; }
-.silly[data-view="score"] .app-head::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; border-bottom: 2px solid #1a0033;
-  background: repeating-linear-gradient(-45deg, #e4002b 0 12px, #fff 12px 24px);
+.silly[data-view="score"] .app-head { background: var(--lb-lime); border-bottom: 5px ridge var(--lb-pink); }
+.silly[data-view="score"] .status { color: #000; background: #fff; border: 2px inset #ccc; padding: 2px 8px; }
+.silly[data-view="score"] .brand { font-family: var(--lb-loud); font-weight: 400; color: #f00; text-shadow: 2px 2px 0 #ff0; transform: rotate(-3deg); }
+.silly .p-ticker { position: relative; z-index: 1; margin: 0; }
+.silly .p-ticker .ticker-track { --tick: 60s; }
+.silly .score-view { position: relative; z-index: 1; overflow-x: clip; }
+.silly .side > div:first-child { position: relative; text-align: center; }
+.silly .side h1 { font-family: "Bungee Shade", var(--lb-loud); font-weight: 400; letter-spacing: 0; line-height: 1.1; text-transform: uppercase; padding: 6px 34px 0; animation: squash 1.6s ease-in-out infinite alternate; }
+.silly .side h1 .w { display: inline-block; white-space: nowrap; }
+.silly .side h1 .l {
+  display: inline-block; color: var(--lb-yellow); text-shadow: 2px 2px 0 #000, 4px 4px 0 var(--lb-cyan);
+  animation: wave 1.1s ease-in-out infinite, rainbow 2.4s steps(1) infinite; animation-delay: calc(var(--i) * -0.09s), calc(var(--i) * -0.2s);
 }
-.silly .side h1 {
-  font-family: "Bungee Shade", var(--lb-loud); font-weight: 400; letter-spacing: 0; line-height: 1.05; color: #c8003c; padding-top: 8px;
-  animation: tipsy 2.4s ease-in-out infinite alternate; transform-origin: 0 100%;
-}
-@keyframes tipsy { from { transform: rotate(-2deg); } to { transform: rotate(1.5deg) scale(1.02); } }
-.silly .lede { font-weight: 700; }
-.silly .mine-name { font-size: 32px; transform: rotate(-2deg); transform-origin: 0 50%; text-shadow: 2px 2px 0 var(--lb-yellow); }
-.job { margin: 4px 0 0; font-size: 15px; }
+body.silly .p-burst { display: grid; width: 60px; height: 60px; font-size: 15px; } .p-burst.burst-a { left: -10px; top: -14px; } .p-burst.burst-b { right: -10px; top: -14px; }
+.silly .lede { max-width: none; margin-top: 14px; padding: 6px 10px; color: #000; background: var(--lb-yellow); border: 3px dashed #f00; font-weight: 700; }
+.silly .side > div:not(:first-child) { padding: 12px 14px; color: #000; background: #c0c0c0; border: 4px outset #fff; }
+.silly .label { color: #000080; letter-spacing: 0; font-size: 14px; }
+.silly .mine-name { font-family: var(--lb-loud); font-weight: 400; font-size: 36px; color: #f00; text-shadow: 2px 2px 0 var(--lb-yellow), 4px 4px 0 var(--lb-cyan); transform: rotate(-3deg); transform-origin: 0 50%; }
+.job { margin: 8px 0 0; font-size: 15px; } .job::before { content: "🏅 "; }
 .mood { margin: 8px 0 0; font-size: 15px; }
-.silly .progress-track { height: 18px; margin: 14px 12px 0 40px; border: 2px solid #1a0033; background: #fff; overflow: visible; }
-.silly .progress-fill { position: relative; background: repeating-linear-gradient(-45deg, #e4002b 0 8px, #fff 8px 16px); }
+.fine { margin: 8px 0 0; font-size: 12px; }
+.silly .progress-track { height: 20px; margin: 14px 12px 0 40px; border: 3px inset #fff; border-radius: 0; background: #fff; overflow: visible; }
+.silly .progress-fill { position: relative; border-radius: 0; background: repeating-linear-gradient(-45deg, var(--lb-pink) 0 8px, var(--lb-lime) 8px 16px); }
 .silly .progress-fill::after { content: "🦌🛷"; position: absolute; right: -10px; top: 50%; font-size: 24px; line-height: 1; white-space: nowrap; transform: translateY(-62%) scaleX(-1); }
-.silly .rounds { background: #1a0033; } .silly .rounds button { color: #fff; } .silly .rounds button[aria-pressed="true"] { background: var(--lb-yellow); color: #000; }
+.silly .progress-line span:last-child { color: #000; }
+.silly .ghost, .silly .score-view .solid, .silly .invite-btn { color: #000; background: #c0c0c0; border: 3px outset #fff; border-radius: 0; font-weight: 700; }
+.silly .rounds { padding: 0; background: none; border-radius: 0; }
+.silly .score-view .rounds button { color: #000; background: #c0c0c0; border: 4px outset #fff; border-radius: 0; font-weight: 700; font-size: 18px; }
+.silly .score-view .rounds button[aria-pressed="true"] { border-style: inset; background: var(--lb-yellow); color: #f00; }
+.silly .score-view input { border: 3px inset #ccc; border-radius: 0; }
+.silly .edit { border: 6px ridge var(--lb-cyan); border-radius: 0; }
+.silly .hint { border: 6px ridge #f00; border-radius: 0; color: #000; }
+
 .silly .main-col > .card:not(.edit) { background: none; border: 0; }
-.silly .dishes { padding: 0; display: grid; gap: 16px; }
-.silly .dish { padding: 12px; border: 3px solid #1a0033; border-radius: 10px 26px 10px 26px; background: var(--bg); box-shadow: 5px 5px 0 #e4002b; }
-.silly .dish:last-child { border-bottom: 3px solid #1a0033; }
-.silly .dish:nth-child(4n+1) { --bg: #fff27a; } .silly .dish:nth-child(4n+2) { --bg: #a8f6ff; } .silly .dish:nth-child(4n+3) { --bg: #ffc9ee; } .silly .dish:nth-child(4n) { --bg: #ffd9a0; }
-.silly .dish .dn { justify-self: start; font-weight: 700; font-size: 18px; line-height: 1.2; background: #fff; border: 2px solid #1a0033; padding: 2px 8px; transform: rotate(-1.5deg); }
-.silly .dish:nth-child(even) .dn { transform: rotate(1.5deg); }
-.silly .dish .no { color: inherit; }
-.silly .skip { color: #1a0033; }
-.silly .skip[aria-pressed="true"], .silly .skip[aria-pressed="true"]:hover:not(:disabled) { color: #fff; }
-/* score buttons are baubles */
-.silly .box { justify-self: center; width: 100%; max-width: 46px; height: 44px; border: 2px solid #1a0033; border-radius: 50%; background: #fff; color: #1a0033; font-weight: 700; }
-.silly .box.below { background: #ff9db0; }
-.silly .box[aria-pressed="true"] { background: #c8003c; color: #fff; transform: scale(1.15) rotate(-8deg); box-shadow: 0 0 0 3px #ffd500; }
-.silly .box.nope { background: #000; color: #fff; }
-.silly .hint { border: 3px dashed #c8003c; border-radius: 12px; }
-.silly .toast { border: 4px ridge gold; background: #c8003c; color: #fff; }
+.silly .dishes { padding: 0 10px 0 0; display: grid; gap: 24px; }
+.silly .dish { padding: 14px 10px 12px; color: #000; background: var(--bg); border: 4px solid #000; border-radius: 12px 34px 12px 34px; box-shadow: 5px 5px 0 var(--lb-lime), 10px 10px 0 var(--lb-cyan); }
+.silly .dish:last-child { border-bottom: 4px solid #000; }
+.silly .dish:nth-child(6n+1) { --bg: #fff200; } .silly .dish:nth-child(6n+2) { --bg: #7dfcff; } .silly .dish:nth-child(6n+3) { --bg: #b6ff8a; }
+.silly .dish:nth-child(6n+4) { --bg: #ffb3ec; } .silly .dish:nth-child(6n+5) { --bg: #ffffff; } .silly .dish:nth-child(6n) { --bg: #ffc46b; }
+.silly .dish .no { color: #000; font-family: var(--lb-loud); font-size: 17px; animation: jelly 0.8s ease-in-out infinite alternate; }
+.silly .dish .dn { justify-self: start; font-weight: 700; font-size: 18px; line-height: 1.2; background: #fff; border: 2px solid #000; padding: 2px 8px; animation: wobble 0.9s ease-in-out infinite alternate; }
+.silly .skip { color: #000; background: #c0c0c0; border: 3px outset #fff; border-radius: 0; margin-left: 0; }
+.silly .skip[aria-pressed="true"], .silly .skip[aria-pressed="true"]:hover:not(:disabled) { color: #fff; background: #000080; border-style: inset; }
+.silly .box { justify-self: center; width: 100%; max-width: 46px; height: 46px; border: 3px solid #000; border-radius: 50%; background: #fff; color: #000; font-family: var(--lb-loud); font-weight: 400; font-size: 19px; }
+.silly .box:nth-child(1) { --hue: #ff5a5a; } .silly .box:nth-child(2) { --hue: #ff8a3d; } .silly .box:nth-child(3) { --hue: #ffb800; } .silly .box:nth-child(4) { --hue: #e0e000; } .silly .box:nth-child(5) { --hue: #7be03c; }
+.silly .box:nth-child(6) { --hue: #25e0b0; } .silly .box:nth-child(7) { --hue: #3cc8ff; } .silly .box:nth-child(8) { --hue: #8da2ff; } .silly .box:nth-child(9) { --hue: #c98aff; } .silly .box:nth-child(10) { --hue: #ff7be5; }
+.silly .box.below { background: var(--hue); }
+.silly .box[aria-pressed="true"] { background: #000; color: var(--lb-yellow); transform: scale(1.18) rotate(-10deg); box-shadow: 0 0 0 4px #f00, 0 0 0 7px var(--lb-yellow); }
+.silly .box.nope { background: #f00; color: #fff; }
+.silly .toast { border: 6px ridge gold; border-radius: 0; background: #f00; color: #fff; font-weight: 700; }
+
+body.silly .sprout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; height: 128px; margin-bottom: 18px; padding: 8px 12px; color: #000; background: #ffffcc; border: 2px solid #000; border-radius: 12px; }
+.sprout .face { font-size: 48px; animation: sob 0.5s linear infinite alternate; }
+.sprout p { margin: 0 0 6px; font-size: 14px; line-height: 1.25; height: 53px; overflow: hidden; }
+.sprout button, .ad button, .pies button { min-height: 36px; padding: 4px 14px; color: #000; background: #c0c0c0; border: 3px outset #fff; font-weight: 700; font-size: 14px; }
+.ad { margin: 34px 10px 0 0; padding: 14px; text-align: center; color: #000; background: var(--lb-cyan); border: 8px dotted #f00; }
+.ad small { display: block; font-size: 11px; } .ad strong { display: block; margin: 4px 0 10px; font-family: var(--lb-loud); font-weight: 400; font-size: 26px; line-height: 1.1; color: #f00; text-shadow: 2px 2px 0 var(--lb-yellow); }
+.ad button { background: var(--lb-lime); font-size: 17px; min-height: 44px; animation: throb 0.6s ease-in-out infinite alternate; }
+@media (max-width: 879px) { .p-foot { order: 4; } }
+.p-foot { grid-column: 1 / -1; text-align: center; color: #fff; font-weight: 700; }
+.p-foot .digits { display: inline-block; margin: 6px 0 14px; padding: 2px 8px; font-family: "Courier New", monospace; font-size: 26px; letter-spacing: 0.2em; color: var(--lb-lime); background: #000; border: 4px inset #999; }
+.p-foot .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; font: 700 11px/1.2 Tahoma, sans-serif; }
+.p-foot .badges li { width: 104px; padding: 6px 4px; color: #fff; background: #000080; border: 3px outset #aaf; } .p-foot .badges li:nth-child(even) { color: #ff0; background: #700; }
+.p-foot .construction { margin: 0; }
+.pies { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 50; max-width: 520px; margin: 0 auto; padding: 12px 14px; color: #000; background: #ffe08a; border: 8px ridge #b8651b; font-family: var(--lb-font); font-weight: 700; font-size: 15px; }
+.pies p { margin: 0 0 10px; } .pies button { min-height: 44px; } .pies #pies-yes { background: var(--lb-lime); font-size: 18px; } .pies #pies-no { font-size: 11px; }
 .react { position: fixed; z-index: 70; pointer-events: none; white-space: nowrap; }
 .react.words { padding: 4px 12px; font-family: var(--lb-loud); font-size: 26px; color: #000; background: var(--lb-yellow); border: 3px solid #000; }
 .react.bit { font-size: 24px; }
-.calm.silly::before, .calm.silly .side h1 { animation: none; }
+.calm.silly::before, .calm.silly::after, .calm.silly .score-view *, .calm.silly .p-ticker * { animation: none; }
 
 /* =====================================================================
    THE LEADERBOARD. Everything below is bad on purpose.
@@ -296,7 +331,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
 .lb-bg {   /* drawn small and scaled up 3x, so the spinning layer stays cheap however big the screen is */
   position: fixed; top: 50%; left: 50%; width: 48vmax; height: 48vmax; margin: -24vmax 0 0 -24vmax; z-index: 0;
   background: repeating-conic-gradient(from 0deg, #2b0057 0 10deg, #7a00d6 10deg 20deg);
-  will-change: transform; animation: bgspin 70s linear infinite;
+  will-change: transform; transform: scale(3); animation: bgspin 70s linear infinite;
 }
 .lb-inner { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 36px) 40px; }
 
@@ -647,10 +682,13 @@ body[data-view="leaderboard"] { background: #1a0033; }
 </header>
 
 <!-- ============================ SCORECARD ============================ -->
+<div class="ticker p-ticker silly-only" aria-hidden="true"><div class="ticker-track" id="p-ticker"></div></div>
 <main class="score-view" id="view-score">
   <div class="side">
     <div>
-      <h1>Score the meal</h1>
+      <div class="burst burst-a p-burst silly-only" aria-hidden="true"><span>NEW!</span></div>
+      <div class="burst burst-b p-burst silly-only" aria-hidden="true"><span>FREE!</span></div>
+      <h1 id="p-title"></h1>
       <p class="lede">Tap a number to score, tap it again to clear it. Skipped a dish? Say so, and it won’t count against it.</p>
     </div>
     <div class="who">
@@ -661,6 +699,7 @@ body[data-view="leaderboard"] { background: #1a0033; }
           <button class="solid">Join</button>
         </div>
         <p class="err" id="join-err" role="alert"></p>
+        <p class="fine silly-only">By joining you agree to do the washing up. Terms are in the loft, behind the good suitcase.</p>
       </form>
       <div id="mine"><p class="label">Judging as</p><p class="mine-name" id="mine-name"></p><p class="job silly-only" id="job"></p></div>
       <details class="switch" id="switch">
@@ -724,10 +763,20 @@ body[data-view="leaderboard"] { background: #1a0033; }
       <p id="hint-text"></p>
       <button type="button" class="solid" id="hint-start"></button>
     </div>
+    <div class="sprout silly-only" role="group" aria-label="Unhelpful sprout">
+      <span class="face" aria-hidden="true">🥬</span>
+      <div><p id="sprout-text"></p><button type="button" data-sprout>No</button> <button type="button" data-sprout>Also no</button></div>
+    </div>
     <div class="card">
       <ol class="dishes" id="rows"></ol>
     </div>
+    <div class="ad silly-only"><small>ADVERT (not a real one)</small><strong id="ad-text"></strong><button type="button" id="ad-go"></button></div>
   </div>
+  <footer class="p-foot silly-only">
+    <div>YOU ARE JUDGE NUMBER</div><div class="digits">0000047</div>
+    <ul class="badges"><li>BEST VIEWED IN SANTASCAPE 4.0</li><li>100% GRAVY POWERED</li><li>Y2K READY (ALMOST)</li><li>SPROUT FREE SINCE NEVER</li></ul>
+    <div class="construction"><span>UNDER CONSTRUCTION SINCE 11:45</span></div>
+  </footer>
 </main>
 
 <!-- ============================ LEADERBOARD ============================ -->
@@ -817,6 +866,11 @@ body[data-view="leaderboard"] { background: #1a0033; }
     </span>
   </div>
 </dialog>
+
+<div class="pies silly-only" id="pies" role="region" aria-label="Mince pie notice" hidden>
+  <p id="pies-text">This website uses mince pies. We and our 1,482 aunties would like to put some in your pocket.</p>
+  <button type="button" id="pies-yes">ACCEPT ALL PIES</button> <button type="button" id="pies-no">reject (rude)</button>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -1232,6 +1286,38 @@ function react(box, r, v) {
   fly('words', words, [{ transform: 'translateY(0) scale(0.2) rotate(-20deg)' }, { transform: 'translateY(-52px) scale(1.1) rotate(5deg)', offset: 0.25 }, { transform: 'translateY(-56px) rotate(-3deg)', offset: 0.75 }, { transform: 'translateY(-90px) rotate(-3deg)', opacity: 0 }], 1100);
   for (let i = 0; i < 6; i++) { const a = Math.PI * 2 * i / 6; fly('bit', emoji, [{ transform: 'scale(0.4)' }, { transform: `translate(${Math.cos(a) * 90}px, ${Math.sin(a) * 90}px) rotate(${i % 2 ? 400 : -400}deg)`, opacity: 0 }], 900); }
 }
+const SPROUT = [
+  'It looks like you\u2019re trying to judge a potato. Would you like help?', 'Hi! I\u2019m Sprouty. I can\u2019t be switched off, only boiled.',
+  'You have 1 unread gravy.', 'Did you know? You can score with your thumb. Or your nose. Nobody is checking.', 'Your trousers need to restart to finish installing dinner.',
+  'I have told the chef what you just did.', 'Tip: chew. Would you like to see more tips?', 'You have been judging for a while. Would you like a small lie down?',
+  'I noticed you haven\u2019t complimented me yet.', 'Storage almost full. Delete a trifle?', 'Are you still eating? Dinner will pause in 10 seconds.',
+];
+const ADS = [
+  ['HOT ROAST POTATOES IN YOUR AREA!!!', 'MEET THEM', 'They are on the table. They have always been on the table.'],
+  ['YOU HAVE WON (1) SPROUT', 'CLAIM NOW', 'Congratulations. Your sprout will arrive in 40 to 60 working Christmases.'],
+  ['UNLOCK THE NUMBER 11 WITH JUDGER PLATINUM', 'UPGRADE', 'Upgrade declined. You must first do some washing up.'],
+  ['CHEFS HATE THIS ONE WEIRD GRAVY', 'LEARN MORE', 'It was granules. It was granules all along.'],
+  ['YOUR NAPKIN IS OUT OF DATE', 'UPDATE NAPKIN', 'Updating napkin. Do not turn off your lap.'],
+  ['DOWNLOAD MORE STOMACH', 'DOWNLOAD', 'Download failed: stomach already at 140%.'],
+];
+const pester = () => { $('sprout-text').textContent = next('sprout', SPROUT); };
+let ad;
+const showAd = () => { ad = next('ad', ADS); $('ad-text').textContent = ad[0]; $('ad-go').textContent = ad[1]; };
+function buildSilly() {
+  wordart($('p-title'), 'Score the meal');
+  const lines = ['WELCOME TO THE INFORMATION SUPERHIGHWAY OF GRAVY', ...FILLER, 'YOU ARE USING THE FREE VERSION OF DINNER'];
+  for (let i = 0; i < 2; i++) for (const t of lines) $('p-ticker').append(el('span', '', t), el('span', 'star', '★'));
+  pester(); showAd();
+  document.querySelector('.sprout').addEventListener('click', e => { if (e.target.closest('[data-sprout]')) pester(); });
+  $('ad-go').addEventListener('click', () => { toast(ad[2]); showAd(); });
+  $('pies').hidden = store.get('mealscore2.pies') === '1';
+  const eaten = () => { store.set('mealscore2.pies', '1'); $('pies').hidden = true; };
+  $('pies-yes').addEventListener('click', eaten);
+  $('pies-no').addEventListener('click', () => {
+    if ($('pies-no').textContent.startsWith('yes')) { eaten(); return; }
+    $('pies-text').textContent = 'The pies heard that. Auntie is putting her coat on. Are you sure?'; $('pies-no').textContent = 'yes, no pies';
+  });
+}
 function setSilly(on) { document.body.classList.toggle('silly', on); $('silly-toggle').textContent = on ? 'Make it boring' : 'Make it silly again'; }
 
 /* ------------------------------------------------------------ scorecard */
@@ -1282,6 +1368,7 @@ function buildScorecard() {
     const was = scoreOf(c, state.judge), dishes = model.dishes[+c[0]];
     put([`score/${c}_${state.judge}`, was === v ? null : v]);
     if (v !== SKIPPED && was !== v) react(b, +c[0], v);
+    pester();
     if (was === null && dishes.every(d => scoreOf(d.id, state.judge) !== null)) toast(next('done', FINISHED)(nameR(+c[0])));
     else if (v === SKIPPED && was !== v) toast(next('skip', SKIPS)(dishes.find(d => d.id === c).name));
   });
@@ -1318,6 +1405,7 @@ function buildScorecard() {
     });
   });
   $('hint-start').addEventListener('click', askAdvance);
+  buildSilly();
   const choice = store.get('mealscore2.silly');
   setSilly(choice === null ? SILLY : choice === '1');
   $('silly-toggle').addEventListener('click', () => { const on = !document.body.classList.contains('silly'); store.set('mealscore2.silly', on ? '1' : '0'); setSilly(on); });
@@ -1433,8 +1521,7 @@ const scoresText = n => `${n} score${n === 1 ? '' : 's'}`;
 const lbJudges = () => (state.rehearsal ? fake.judges() : model.judges);
 const lbScore = (dish, judge) => (state.rehearsal ? fake.scores.get(dish + '_' + judge) ?? null : scoreOf(dish, judge));
 
-function paintTitle() {
-  const title = $('lb-title'), text = `THE OFFICIAL ${nameR(state.round).toUpperCase()} LEADERBOARD`;
+function wordart(title, text) {   // one span per letter, so each can misbehave separately
   if (title.getAttribute('aria-label') === text) return;
   title.setAttribute('aria-label', text); title.replaceChildren();
   let i = 0;
@@ -1499,7 +1586,7 @@ function paintLeaderboard(quiet) {
   const loud = !quiet && prev && !state.calm && !document.hidden;
   let sum = 0, count = 0, answers = 0, anyChange = false;
 
-  paintTitle();
+  wordart($('lb-title'), `THE OFFICIAL ${nameR(r).toUpperCase()} LEADERBOARD`);
   $('btn-advance').textContent = stage() ? `Back to ${nameR(0)}` : `Start ${nameR(1)}`;
   $('btn-advance').disabled = state.rehearsal;
   $('board').style.setProperty('--n', rows.length);

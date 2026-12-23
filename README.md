@@ -20,6 +20,8 @@ This was a data quality problem. We have solved it, and nobody is speaking to ea
 - 🥁 **Reveal winner**, for a drumroll the parsnips did not earn, and a cracker joke nobody asked for
 - 🙅 **Didn't have it**, so the nut roast is judged only by those brave enough to try it
 - 🥔 **A calm, tasteful scorecard**, which nobody will ever see unless they press **Make it boring**
+- 🥬 **Sprouty**, an assistant nobody can switch off
+- 🥧 **A mince pie consent banner**, for legal reasons
 - 👨‍🍳 **Live chef mood monitoring**, so you know exactly what your 3 has done
 - 🚨 **A leaderboard**, which is neither of those things
 - 🔥 The leading dish is on fire
