@@ -98,11 +98,12 @@ Timings assume a 5 kg turkey, one oven, and lunch at 3pm. Lunch will not be at 3
 
 Oh, and at some point:
 
-- Open the page on a laptop that will stay awake, before anybody else does.
-- Press **Invite judges** and pass the link round.
-- Everybody picks a name and taps some numbers.
+1. Open the page on whatever is showing the leaderboard. **Do this first**: that device becomes the hub, so it should be one that stays awake.
+2. Press **Invite judges**, and share the link or let people scan the code.
+3. Each judge picks a name and starts being unreasonable.
+4. Serve dessert. Observe the scores. Act surprised.
 
-**Rehearse with fake scores** lets you practise that part. There is no rehearsal mode for the gravy.
+Practise with **Rehearse with fake scores**, which saves nothing and hurts nobody.
 
 ## Architecture
 
